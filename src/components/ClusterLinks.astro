@@ -1,6 +1,9 @@
 ---
 import { getCollection } from "astro:content";
-import { getCluster } from "../lib/clusters";
+
+/* "Keep reading" under a post: the explicit `related` picks first, then the
+   rest of the post's cluster. A cluster is only a grouping key now — the
+   bootcamp pages the clusters used to feed moved to marketingchains.com. */
 
 interface Props {
   /** Slug of the post being rendered, so it never links to itself. */
@@ -12,8 +15,6 @@ interface Props {
 }
 
 const { current, cluster: clusterId, related = [], limit = 3 } = Astro.props;
-
-const cluster = getCluster(clusterId);
 
 /* Every post, drafts included: a `related` slug pointing at a post that has not
    shipped yet is a normal state while a cluster is being built, but one
@@ -46,38 +47,23 @@ const fill = clusterId
   : [];
 
 const siblings = [...picks, ...fill].slice(0, limit);
-const show = siblings.length > 0 || cluster !== undefined;
+const show = siblings.length > 0;
 ---
 
 {
   show && (
     <aside class="cluster" aria-labelledby="cluster-title">
-      {siblings.length > 0 && (
-        <>
-          <h2 class="cluster__title" id="cluster-title">
-            {cluster?.relatedTitle ?? "Keep reading"}
-          </h2>
-          <ul class="cluster__list">
-            {siblings.map((post) => (
-              <li class="cluster__item">
-                <a class="cluster__link" href={`/blog/${post.id}/`}>
-                  {post.data.title}
-                </a>
-                <p class="cluster__lede">{post.data.description}</p>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-
-      {cluster && (
-        <p class="cluster__hub">
-          <a class="cluster__hub-link" href={cluster.hubHref}>
-            {cluster.hubTitle}
-          </a>
-          <span class="cluster__hub-lede">{cluster.hubLede}</span>
-        </p>
-      )}
+      <h2 class="cluster__title" id="cluster-title">Keep reading</h2>
+      <ul class="cluster__list">
+        {siblings.map((post) => (
+          <li class="cluster__item">
+            <a class="cluster__link" href={`/blog/${post.id}/`}>
+              {post.data.title}
+            </a>
+            <p class="cluster__lede">{post.data.description}</p>
+          </li>
+        ))}
+      </ul>
     </aside>
   )
 }
@@ -85,7 +71,8 @@ const show = siblings.length > 0 || cluster !== undefined;
 <style>
   .cluster {
     max-width: var(--measure-narrow, 68ch);
-    margin: 3.5rem auto 0;
+    /* The bottom margin keeps the newsletter's rule, which follows, off the last link. */
+    margin: 3.5rem auto 2.5rem;
     padding-top: 2rem;
     border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
   }
@@ -124,28 +111,6 @@ const show = siblings.length > 0 || cluster !== undefined;
 
   .cluster__lede {
     margin: 0.4rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: color-mix(in srgb, var(--color-text) 70%, transparent);
-  }
-
-  .cluster__hub {
-    margin: 2rem 0 0;
-    padding: 1.25rem 1.4rem;
-    border-radius: 10px;
-    background: var(--color-surface, #eae9e9);
-    display: grid;
-    gap: 0.3rem;
-  }
-
-  .cluster__hub-link {
-    font-family: var(--font-heading, inherit);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .cluster__hub-lede {
     font-size: 0.95rem;
     line-height: 1.55;
     color: color-mix(in srgb, var(--color-text) 70%, transparent);

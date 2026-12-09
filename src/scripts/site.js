@@ -1,5 +1,5 @@
 /* Kastriot Tanaj — site behaviour.
-   Mobile nav, homepage scroll-spy, contact and newsletter form enhancement,
+   Mobile nav, homepage scroll-spy, newsletter form enhancement,
    cookie consent controls, and the Meta Pixel conversion events. Everything
    here is optional — the site is fully usable with this file blocked. */
 (() => {
@@ -15,20 +15,6 @@
     if (options) window.fbq("track", event, params, options);
     else window.fbq("track", event, params);
   };
-
-  const consentGranted = () => {
-    try {
-      return localStorage.getItem("cookie-consent") === "accepted";
-    } catch (_) {
-      return false;
-    }
-  };
-
-  /* randomUUID needs a secure context, so keep a fallback for plain http —
-     the server only checks the shape, and Meta only needs it to be unique. */
-  const newEventId = () =>
-    window.crypto?.randomUUID?.() ??
-    `lead-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
   /* ── Cookie consent / Google Consent Mode v2 ──────────────────────────── */
   const consentPanel = document.querySelector("[data-cookie-consent]");
@@ -131,7 +117,7 @@
   }
 
   /* ── Mark the section currently in view ────────────────────────────────── */
-  /* Only same-page anchors take part. Real page links (/services/, /blog/) are
+  /* Only same-page anchors take part. Real page links (/blog/, /about/) are
      marked server-side with aria-current="page" in Nav.astro. */
   const anchorLinks = Array.from(document.querySelectorAll('.nav__links a[href*="#"]')).filter(
     (link) => {
@@ -174,185 +160,6 @@
     );
 
     sections.forEach((section) => observer.observe(section));
-  }
-
-  /* ── Case-study sticky action bar ──────────────────────────────────────── */
-  /* The bar only earns its place once the hero's own buttons have gone. It
-     starts hidden in the markup, so a blocked script leaves the page with the
-     floating WhatsApp button it always had rather than two overlapping calls. */
-  const stickyBar = document.querySelector("[data-sticky-cta]");
-  const stickyAfter = document.querySelector("[data-sticky-after]");
-
-  if (stickyBar && stickyAfter && "IntersectionObserver" in window) {
-    const stickyObserver = new IntersectionObserver(
-      ([entry]) => {
-        stickyBar.dataset.visible = String(!entry.isIntersecting);
-      },
-      { threshold: 0 }
-    );
-
-    stickyObserver.observe(stickyAfter);
-  }
-
-  /* ── Contact form ──────────────────────────────────────────────────────── */
-  const form = document.getElementById("contact-form");
-  const status = document.getElementById("form-status");
-
-  if (form && status) {
-    // Hand validation over to this script now that we know it runs. Without it
-    // the browser's own required/type checks stay in charge.
-    form.setAttribute("novalidate", "");
-
-    const showError = (name, message) => {
-      const field = form.elements[name];
-      const slot = form.querySelector(`[data-error-for="${name}"]`);
-      if (!field || !slot) return;
-
-      field.setAttribute("aria-invalid", "true");
-      field.setAttribute("aria-describedby", `${name}-error`);
-      slot.id = `${name}-error`;
-      slot.textContent = message;
-      slot.hidden = false;
-    };
-
-    const clearErrors = () => {
-      form.querySelectorAll("[data-error-for]").forEach((slot) => {
-        slot.hidden = true;
-        slot.textContent = "";
-      });
-      form.querySelectorAll("[aria-invalid]").forEach((field) => {
-        field.removeAttribute("aria-invalid");
-        field.removeAttribute("aria-describedby");
-      });
-    };
-
-    const validate = () => {
-      const problems = [];
-      const name = form.elements.name.value.trim();
-      const email = form.elements.email.value.trim();
-      const message = form.elements.message.value.trim();
-
-      if (!name) problems.push(["name", "Please tell me your name."]);
-      if (!email) problems.push(["email", "Please add an email so I can reply."]);
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        problems.push(["email", "That email doesn't look right."]);
-      }
-      if (!message) problems.push(["message", "A sentence or two is plenty."]);
-
-      return problems;
-    };
-
-    const showStatus = (title, body) => {
-      status.querySelector(".form-status__title").textContent = title;
-      status.querySelector(".form-status__body").textContent = body;
-      status.hidden = false;
-    };
-
-    const LEAD_MESSAGES = {
-      name: "Please tell me your name.",
-      email: "That email doesn't look right.",
-      message: "A sentence or two is plenty — the message came through empty.",
-      captcha: "The spam check didn't pass. Reload the page and try once more.",
-      too_large: "That message is longer than the form takes. Trim it a little and resend.",
-      rate_limited: "That's a few tries in a row. Give it ten minutes and try again.",
-      server: "Something broke on my side. Try again in a minute.",
-    };
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      clearErrors();
-
-      const problems = validate();
-      if (problems.length) {
-        problems.forEach(([field, message]) => showError(field, message));
-        form.elements[problems[0][0]].focus();
-        return;
-      }
-
-      const button = form.querySelector('button[type="submit"]');
-      const label = button.textContent;
-      button.disabled = true;
-      button.textContent = "Sending…";
-
-      /* One id shared by two Leads — this browser's, fired on /thanks/, and the
-         Conversions API's, sent from the server — so Meta counts the pair once
-         instead of twice. The consent flag rides along because a server request
-         carries no trace of what the visitor chose in the banner. */
-      const eventId = newEventId();
-      const body = new FormData(form);
-      body.set("meta_event_id", eventId);
-      body.set("meta_consent", consentGranted() ? "granted" : "denied");
-
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          body,
-        });
-
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok || !result.ok) {
-          throw Object.assign(new Error("contact failed"), { code: result.error });
-        }
-
-        try {
-          sessionStorage.setItem("meta-lead-event", eventId);
-        } catch (_) {}
-
-        // Same destination the no-JS path lands on, so conversion tracking has
-        // one URL to watch.
-        window.location.assign("/thanks/");
-      } catch (error) {
-        console.error(error);
-        button.disabled = false;
-        button.textContent = label;
-        showStatus(
-          "That didn't send.",
-          LEAD_MESSAGES[error.code] || LEAD_MESSAGES.server
-        );
-      }
-    });
-
-    // Typing clears the message on the field being corrected.
-    form.addEventListener("input", (event) => {
-      const field = event.target;
-      if (!field.name || field.getAttribute("aria-invalid") !== "true") return;
-
-      const slot = form.querySelector(`[data-error-for="${field.name}"]`);
-      field.removeAttribute("aria-invalid");
-      field.removeAttribute("aria-describedby");
-      if (slot) {
-        slot.hidden = true;
-        slot.textContent = "";
-      }
-    });
-
-    /* A no-JS post that failed comes back as ?error=… on whichever page holds
-       the form — the homepage or /contact/. Say why, rather than returning the
-       visitor to an untouched form with no explanation. */
-    const failure = new URLSearchParams(location.search).get("error");
-    if (failure) {
-      showStatus("That didn't send.", LEAD_MESSAGES[failure] || LEAD_MESSAGES.server);
-    }
-  }
-  /* ── Lead conversion ───────────────────────────────────────────────────── */
-  /* Fired on /thanks/ rather than in the fetch callback above: it is the single
-     destination both the JS and the no-JS path reach, and a page load can't be
-     cut short the way a request racing a redirect can. Reloads are skipped so a
-     refresh doesn't count a second lead. */
-  if (location.pathname === "/thanks/") {
-    const entries = performance.getEntriesByType?.("navigation");
-    if (entries?.[0]?.type !== "reload") {
-      // Absent when someone reaches /thanks/ without submitting anything; the
-      // event still counts, it just has no server twin to be paired with.
-      let eventId = null;
-      try {
-        eventId = sessionStorage.getItem("meta-lead-event");
-        sessionStorage.removeItem("meta-lead-event");
-      } catch (_) {}
-
-      track("Lead", { content_name: "Contact form" }, eventId ? { eventID: eventId } : null);
-    }
   }
 
   /* ── Newsletter subscribe ──────────────────────────────────────────────── */
@@ -485,15 +292,19 @@
   }
 
   /* ── Outbound contact taps ─────────────────────────────────────────────── */
-  /* WhatsApp, phone and email all hand the visitor to another app, so the click
-     is the only signal this side ever gets. Delegated from the document because
-     these links appear in the footer, the FAB and inside post bodies. */
+  /* WhatsApp, a booking page, phone and email all hand the visitor to another
+     app or site, so the click is the only signal this side ever gets. Delegated
+     from the document because these links appear in the nav, the footer and
+     inside post bodies. A "Book a call" button that points at WhatsApp counts
+     as WhatsApp; once it points at a scheduling page it counts as Booking. */
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    const href = target?.closest("a[href]")?.getAttribute("href") || "";
+    const link = target?.closest("a[href]");
+    const href = link?.getAttribute("href") || "";
 
     let channel = null;
     if (href.includes("wa.me")) channel = "WhatsApp";
+    else if (link?.hasAttribute("data-booking")) channel = "Booking";
     else if (href.startsWith("tel:")) channel = "Phone";
     else if (href.startsWith("mailto:")) channel = "Email";
 

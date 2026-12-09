@@ -1,39 +1,44 @@
 ---
 import Base from "../layouts/Base.astro";
-import { SITE } from "../lib/site";
+import { SERVICES_HREF, SITE } from "../lib/site";
 import "../styles/404.css";
 
 const illustration = "/assets/404/page-not-found-illustration.webp";
 
-/* The three routes out of a dead end, in the order the drawing puts them. */
+/* The three routes out of a dead end. Each keeps the icon drawn for its
+   meaning; services now live on marketingchains.com, so that card leaves the
+   site and says so. */
 const routes = [
-  {
-    href: "/services/",
-    icon: "/assets/404/explore-services-icon.webp",
-    title: "Explore services",
-    body: "SEO, web development, digital marketing and AI automation.",
-    cta: "View services",
-  },
-  {
-    href: "/work/",
-    icon: "/assets/404/selected-work-icon.webp",
-    title: "See selected work",
-    body: "Browse recent websites, campaigns and digital projects.",
-    cta: "View work",
-  },
   {
     href: "/blog/",
     icon: "/assets/404/read-the-blog-icon.webp",
-    title: "Read practical insights",
-    body: "Actionable articles about SEO, websites and growth.",
+    title: "Read the blog",
+    body: "Practical articles on SEO, AI search and automation.",
     cta: "Visit the blog",
+    external: false,
+  },
+  {
+    href: "/#projects",
+    icon: "/assets/404/selected-work-icon.webp",
+    title: "See what I'm building",
+    body: "Visifluent, Marketing Chains and the community on Skool.",
+    cta: "View projects",
+    external: false,
+  },
+  {
+    href: SERVICES_HREF,
+    icon: "/assets/404/explore-services-icon.webp",
+    title: "Looking for SEO services?",
+    body: "Services, pricing and case studies are at Marketing Chains.",
+    cta: "Go to Marketing Chains",
+    external: true,
   },
 ];
 ---
 
 <Base
   title={`404 Page Not Found – Explore ${SITE.name}’s Website`}
-  description="Can’t find the page? Return home, explore SEO and automation services, browse recent work or read practical insights."
+  description="Can’t find the page? Go home, read the blog, see what I’m building, or find SEO services at Marketing Chains."
   noindex
 >
   <div class="nf-page">
@@ -49,7 +54,7 @@ const routes = [
           </p>
           <div class="nf-hero__actions">
             <a class="nf-btn nf-btn--primary" href="/">Go to homepage</a>
-            <a class="nf-btn nf-btn--ghost" href="/work/">View my work</a>
+            <a class="nf-btn nf-btn--ghost" href="/blog/">Read the blog</a>
           </div>
         </div>
 
@@ -79,7 +84,12 @@ const routes = [
                 {/* The whole card is the target; the inner label stays visible
                     because the drawing shows it, and the chevron is the mobile
                     affordance for the rest of the box being tappable. */}
-                <a class="nf-card__link" href={route.href}>
+                <a
+                  class="nf-card__link"
+                  href={route.href}
+                  target={route.external ? "_blank" : undefined}
+                  rel={route.external ? "noopener" : undefined}
+                >
                   <img
                     class="nf-card__icon"
                     src={route.icon}
@@ -94,6 +104,7 @@ const routes = [
                     <span class="nf-card__text">{route.body}</span>
                     <span class="nf-card__cta">
                       {route.cta}
+                      {route.external && <span class="sr-only"> (opens in a new tab)</span>}
                       <svg class="nf-card__arrow" aria-hidden="true">
                         <use href="#i-arrow-right" />
                       </svg>
@@ -119,12 +130,12 @@ const routes = [
             Tell me what you were looking for and I'll point you in the right direction.
           </p>
         </div>
-        <a class="nf-btn nf-btn--primary nf-exit__btn" href="/contact/">Contact me</a>
+        <a class="nf-btn nf-btn--primary nf-exit__btn" href={`mailto:${SITE.email}`}>Email me</a>
       </div>
     </section>
   </div>
 
   <div class="nf-dock">
-    <a class="nf-dock__btn" href="/contact/">Contact</a>
+    <a class="nf-dock__btn" href={`mailto:${SITE.email}`}>Email me</a>
   </div>
 </Base>

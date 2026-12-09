@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import CtaBanner from "../../components/CtaBanner.astro";
 import { SITE } from "../../lib/site";
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
@@ -178,8 +177,6 @@ const featuredTag = featured?.data.tags.at(-1);
 
     <a class="blog-sticky-cta" href={`/blog/${featured.id}/`}>Read the latest post</a>
   </div>
-
-  <CtaBanner />
 </Base>
 
 <style is:global>
@@ -491,7 +488,6 @@ const featuredTag = featured?.data.tags.at(-1);
   @media (max-width: 720px) {
     /* Clears the fixed bar at the foot of the page. */
     body:has(.blog-page) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-    body:has(.blog-page) .whatsapp-fab { display: none; }
 
     .blog-wrap { padding-inline: 20px; }
 

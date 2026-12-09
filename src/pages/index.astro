@@ -1,77 +1,21 @@
 ---
-import { getCollection, getEntry } from "astro:content";
+import { getCollection } from "astro:content";
 
 import Base from "../layouts/Base.astro";
-import AnnouncementBar from "../components/AnnouncementBar.astro";
-import CommunityBand from "../components/CommunityBand.astro";
-import CtaBanner from "../components/CtaBanner.astro";
-import ContactForm from "../components/ContactForm.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
-import { COMMUNITY, COMPANY, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
+import { BOOKING, COMPANY, PROJECTS, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
 
-const cases = (await getCollection("work", ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order
-);
-
-/* The Albanien.Shop use case leads the Featured results. It lives in the
-   useCases collection rather than work, so it cannot ride the query above;
-   the card is drawn from its entry here and links to its own page. The two
-   figures come from the screenshots in src/lib/albanien-shop-evidence.ts. */
-const featuredUseCase = await getEntry("useCases", "albanien-shop");
-if (!featuredUseCase) throw new Error("src/content/use-cases/albanien-shop.md is missing.");
-const featured = {
-  href: `/use-cases/${featuredUseCase.id}/`,
-  title: "Albanien.Shop",
-  summary:
-    "Shopify SEO and Merchant Center fixes for a store serving the Albanian diaspora: 304 of 306 products approved, 6,237 Google Search clicks in three months.",
-  image: "/assets/work/albanien-shop-logo-thumb.webp",
-  imageAlt: "Albanien.Shop logo, a red double-headed eagle",
-  imageWidth: 800,
-  imageHeight: 600,
-};
-
-/* The AT Bau use case follows it, for the same reason. The figures come from
-   the Business Profile screenshots in src/lib/at-bau-evidence.ts. */
-const atBau = await getEntry("useCases", "at-bau");
-if (!atBau) throw new Error("src/content/use-cases/at-bau.md is missing.");
-const second = {
-  href: `/use-cases/${atBau.id}/`,
-  title: "AT Bau",
-  summary:
-    "A new website and local SEO for a Remscheid construction firm: 344 Business Profile interactions, 229 direction requests and a 5.0 rating from 24 reviews.",
-  image: "/assets/work/at-bau-logo-thumb.webp",
-  imageAlt: "AT BAU logo over grey herringbone paving, from the homepage built for the firm",
-  imageWidth: 800,
-  imageHeight: 600,
-};
-
-/* The companies behind the work, shown under the Featured results. Both links
-   leave the site, so the cards open them in a new tab. */
-const ventures = [
-  {
-    name: VENTURES.company.name,
-    role: "Founder & Managing Member",
-    summary:
-      "My Delaware-registered company providing B2B SEO consulting, web development, digital marketing education, and proprietary SaaS tools.",
-    linkLabel: "View corporate profile →",
-    href: VENTURES.company.href,
-  },
-  {
-    name: VENTURES.visifluent.name,
-    role: "Creator & Lead Developer",
-    ownedBy: COMPANY.legalName,
-    summary:
-      "An all-in-one SEO and AI visibility platform built to audit websites, track daily Google rankings, and monitor brand mentions across ChatGPT, Perplexity, Claude, and Gemini.",
-    linkLabel: "Explore Visifluent →",
-    href: VENTURES.visifluent.href,
-  },
-];
-
-const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
+/* A personal site: who I am, what I'm building, what I've written. The
+   services, pricing and case studies live on marketingchains.com now — the
+   nav's "Services" link and the Marketing Chains card both go there. */
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+  .slice(0, 5);
+
+/** "09 / 2026". Read in UTC: pubDate is a bare YYYY-MM-DD, parsed as UTC midnight. */
+const postDate = (date: Date) =>
+  `${String(date.getUTCMonth() + 1).padStart(2, "0")} / ${date.getUTCFullYear()}`;
 
 const person = {
   "@context": "https://schema.org",
@@ -79,10 +23,17 @@ const person = {
   "@id": `${SITE.url}/#person`,
   name: SITE.name,
   url: `${SITE.url}/`,
+  image: new URL("/assets/about/contact-kastriot-tanaj.webp", SITE.url).href,
   jobTitle: SITE.jobTitle,
   telephone: SITE.phone,
-  description: "SEO specialist and AI automation builder working with businesses across Europe.",
+  email: SITE.email,
+  description: `SEO specialist, founder of ${COMPANY.legalName} and of ${VENTURES.visifluent.name}.`,
   sameAs: SOCIAL_URLS,
+  worksFor: {
+    "@type": "Organization",
+    name: COMPANY.legalName,
+    url: VENTURES.company.href,
+  },
   address: {
     "@type": "PostalAddress",
     addressLocality: SITE.locality,
@@ -90,41 +41,10 @@ const person = {
   },
   knowsAbout: [
     "Search Engine Optimization",
-    "Digital Marketing",
+    "AI search visibility",
     "AI Automation",
     "Web Development",
   ],
-};
-
-const business = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "@id": `${SITE.url}/#business`,
-  name: SITE.name,
-  url: `${SITE.url}/`,
-  image: new URL(SITE.ogImage, SITE.url).href,
-  description: SITE.description,
-  telephone: SITE.phone,
-  founder: { "@id": `${SITE.url}/#person` },
-  areaServed: "Europe",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: SITE.locality,
-    addressCountry: SITE.country,
-  },
-  hasOfferCatalog: {
-    "@type": "OfferCatalog",
-    name: "Services",
-    itemListElement: services.map((service) => ({
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Service",
-        name: service.data.title,
-        description: service.data.short,
-        url: `${SITE.url}/services/${service.id}/`,
-      },
-    })),
-  },
 };
 
 const website = {
@@ -140,48 +60,48 @@ const website = {
 <Base
   title={SITE.title}
   description={SITE.description}
-  schema={[person, business, website]}
+  schema={[person, website]}
   preloadImage="/video/kastriot-tanaj-poster.jpg"
   preloadImageMedia="(min-width: 900px)"
 >
-  <AnnouncementBar />
-
   <div class="wrap" id="top">
     <!-- ── Hero ─────────────────────────────────────────────────────────── -->
-    <section class="hero">
-      <div>
-        <span class="kicker">SEO · Digital Marketing · AI Automation</span>
-        <h1 class="hero__title">{SITE.tagline}</h1>
-        <p class="hero__lede">
-          I help businesses across Europe grow in Google and AI search, then automate the
-          repetitive marketing work that slows their teams down.
+    <section class="hero home-hero" aria-labelledby="home-title">
+      <div class="home-hero__copy">
+        <p class="home-hero__hello">Hi, I'm Kastriot.</p>
+        <p class="home-hero__role">SEO specialist and founder, based in {SITE.locality}.</p>
+        <h1 class="home-hero__title" id="home-title">
+          Building search tools. <span class="home-hero__accent">Writing down what works.</span>
+        </h1>
+        <p class="home-hero__lede">
+          I run {COMPANY.legalName}, the company behind my client work, and I'm building
+          {" "}{VENTURES.visifluent.name}, a platform that tracks Google rankings and AI answers
+          together. This site is where I write about SEO, AI search and automation.
         </p>
-        <div class="hero__actions">
-          <a class="btn btn-primary btn--lg" href="/#contact">Book a strategy call</a>
-          <a class="btn btn-secondary btn--lg" href="/work/">See case studies</a>
+        <div class="home-hero__actions">
+          <a
+            class="btn btn-primary btn--lg"
+            href={BOOKING.href}
+            target="_blank"
+            rel="noopener"
+            data-booking
+            aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
+          >{BOOKING.label}</a>
+          <a class="home-link" href="#projects">
+            What I'm building
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+          </a>
+          <a class="home-link" href="/blog/">
+            Read the blog
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+          </a>
         </div>
         <p class="hero__meta">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin" /></svg>
-          <span>Based in {SITE.based}</span>
-        </p>
-        <p class="hero__meta hero__meta--founder">
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-building" /></svg>
-          {/* Each {" "} is load-bearing: compressHTML drops the whitespace at a line
-              break next to an element or expression, which would run "of" into the
-              link and the link into "(Delaware". The .nowrap elements are the units
-              a narrow screen may not split — the company name, "(Delaware, USA),",
-              Visifluent, and "& AI SEO - Marketing Hub (Skool community)" — so the
-              line breaks between them. */}
-          <span>
-            Founder &amp; Operator of{" "}
-            <a class="nowrap" href={VENTURES.company.href} target="_blank" rel="noopener noreferrer">{COMPANY.legalName}</a>{" "}
-            <span class="nowrap">({COMPANY.jurisdiction}, USA),</span>{" "}
-            <a class="nowrap" href={VENTURES.visifluent.href} target="_blank" rel="noopener noreferrer">{VENTURES.visifluent.name} ({VENTURES.visifluent.domain})</a>{" "}
-            <span class="nowrap">&amp; <a href={COMMUNITY.href} target="_blank" rel="noopener noreferrer">{COMMUNITY.name}</a> (Skool community)</span>
-          </span>
+          <span>{SITE.based}</span>
         </p>
       </div>
-      <div class="hero__figure hero__figure--video">
+      <div class="hero__figure hero__figure--video home-hero__figure">
         {/* The src is attached by the script below rather than by the parser —
             a 3 MB autoplaying clip has no business racing the first paint on a
             phone. Above 900px this figure sits beside the h1 and its poster is
@@ -203,290 +123,112 @@ const website = {
       </div>
     </section>
 
-    <!-- ── Stats ────────────────────────────────────────────────────────── -->
-    <section class="section section--stats" aria-label="By the numbers">
-      <ul class="stats">
-        <li><p class="stat__value">5+</p><p class="stat__label">Years in SEO &amp; marketing</p></li>
-        <li><p class="stat__value">10+</p><p class="stat__label">Businesses helped</p></li>
-        <li><p class="stat__value">36</p><p class="stat__label">Certifications earned</p></li>
-        <li><p class="stat__value">5</p><p class="stat__label">Industries served</p></li>
-      </ul>
-    </section>
+    <!-- ── 01 Projects ─────────────────────────────────────────────────── -->
+    <section class="home-section" id="projects" aria-labelledby="projects-title">
+      <p class="home-section__num"><span>01</span> / Building</p>
+      <div class="home-section__body">
+        <header class="home-section__head">
+          <h2 class="home-section__title" id="projects-title">What I'm building</h2>
+          <p class="home-section__lede">A product, a company and a community, all about search.</p>
+        </header>
 
-    <!-- ── Benefits ─────────────────────────────────────────────────────── -->
-    <section class="section section--benefits">
-      <h2 class="sr-only">What working together gets you</h2>
-      <div class="benefits">
-        <div class="benefit">
-          <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart-up" /></svg></span>
-          <h3 class="benefit__title">Rank higher</h3>
-          <p class="benefit__desc">Technical SEO and content built for Google and AI search.</p>
-        </div>
-        <div class="benefit">
-          <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="#i-users" /></svg></span>
-          <h3 class="benefit__title">Win better leads</h3>
-          <p class="benefit__desc">Clear journeys that turn visibility into enquiries.</p>
-        </div>
-        <div class="benefit">
-          <span class="benefit__icon"><svg class="icon" aria-hidden="true"><use href="#i-cog" /></svg></span>
-          <h3 class="benefit__title">Automate SEO busywork</h3>
-          <p class="benefit__desc">Practical workflows for reporting, research and content operations.</p>
+        <div class="projects">
+          {
+            PROJECTS.map((project, i) => (
+              <article class:list={["project", i === 0 && "project--featured"]}>
+                <img
+                  src={project.image}
+                  alt={project.imageAlt}
+                  width={project.imageWidth}
+                  height={project.imageHeight}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <header>
+                  <h3 class="project__name">
+                    <a class="card-link" href={project.href} target="_blank" rel="noopener">
+                      {project.name}
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </h3>
+                  <p class="project__role">{project.role}</p>
+                </header>
+                <div class="project__copy">
+                  {project.tagline && <p class="project__tagline">{project.tagline}</p>}
+                  <p class="project__summary">{project.summary}</p>
+                </div>
+                <footer class="project__foot">
+                  {project.domain}
+                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+                </footer>
+              </article>
+            ))
+          }
         </div>
       </div>
     </section>
 
-  </div>
-
-  <CommunityBand />
-
-  <div class="wrap">
-    <NewsletterForm
-      source="community-waitlist"
-      anchor="waitlist"
-      compact
-      heading="Join the community waitlist"
-      lede="Leave your email and you will be first through the door when the Skool community opens — plus the founding-member terms."
-      buttonLabel="Join the waitlist"
-      note="You'll get one email asking you to confirm. After that it is only community news — the opening date, the founding-member terms, and nothing else. One-click unsubscribe."
-    />
-
-    <!-- ── Featured results ─────────────────────────────────────────────── -->
-    <section class="section section--ruled" id="work">
-      <h2 class="kicker">Featured results</h2>
-      <div class="cases">
-        <article class="case">
-          <figure class="thumb">
-            <img
-              src={featured.image}
-              alt={featured.imageAlt}
-              width={featured.imageWidth}
-              height={featured.imageHeight}
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-          <div class="case__body">
-            <h3 class="case__title">{featured.title}</h3>
-            <p class="case__desc">{featured.summary}</p>
-            <a class="arrow-link" href={featured.href}>View use case →</a>
+    <!-- ── 02 Writing ──────────────────────────────────────────────────── -->
+    <section class="home-section" id="writing" aria-labelledby="writing-title">
+      <p class="home-section__num"><span>02</span> / Writing</p>
+      <div class="home-section__body">
+        <header class="home-section__head home-section__head--row">
+          <div>
+            <h2 class="home-section__title" id="writing-title">Latest from the blog</h2>
+            <p class="home-section__lede">SEO, AI search and automation, from the work itself.</p>
           </div>
-        </article>
-        <article class="case">
-          <figure class="thumb">
-            <img
-              src={second.image}
-              alt={second.imageAlt}
-              width={second.imageWidth}
-              height={second.imageHeight}
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-          <div class="case__body">
-            <h3 class="case__title">{second.title}</h3>
-            <p class="case__desc">{second.summary}</p>
-            <a class="arrow-link" href={second.href}>View use case →</a>
-          </div>
-        </article>
-        {
-          cases.map((entry) => (
-            <article class="case">
-              <figure class="thumb">
-                {entry.data.image ? (
-                  <img
-                    src={entry.data.image}
-                    alt={entry.data.imageAlt ?? `${entry.data.client} logo`}
-                    width={entry.data.imageWidth}
-                    height={entry.data.imageHeight}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <figcaption>{entry.data.thumbCaption ?? entry.data.client}</figcaption>
-                )}
-              </figure>
-              <div class="case__body">
-                <h3 class="case__title">{entry.data.title}</h3>
-                <p class="case__desc">{entry.data.summary}</p>
-                <a class="arrow-link" href={`/work/${entry.id}/`}>View project →</a>
-              </div>
-            </article>
-          ))
-        }
+          <a class="home-link" href="/blog/">
+            All posts
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+          </a>
+        </header>
+
+        <ol class="entries">
+          {
+            posts.map((post) => (
+              <li>
+                <article class="entry">
+                  {post.data.image ? (
+                    <img
+                      src={post.data.image}
+                      alt=""
+                      width="160"
+                      height="108"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <span class="entry__blank" aria-hidden="true">
+                      <svg class="icon"><use href="#i-file-text" /></svg>
+                    </span>
+                  )}
+                  <header>
+                    <p class="entry__date">
+                      <time datetime={post.data.pubDate.toISOString()}>
+                        {postDate(post.data.pubDate)}
+                      </time>
+                    </p>
+                    <h3 class="entry__title">
+                      <a class="card-link" href={`/blog/${post.id}/`}>{post.data.title}</a>
+                    </h3>
+                  </header>
+                  {post.data.description && <p class="entry__desc">{post.data.description}</p>}
+                  <svg class="icon entry__arrow" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                </article>
+              </li>
+            ))
+          }
+        </ol>
       </div>
     </section>
 
-    <!-- ── Companies & products ─────────────────────────────────────────── -->
-    <section class="section section--ruled" id="ventures">
-      <h2 class="kicker">Companies &amp; Products I Run</h2>
-      <div class="ruled-grid ruled-grid--wide">
-        {
-          ventures.map((venture) => (
-            <article class="venture">
-              <h3 class="venture__title">{venture.name}</h3>
-              <p class="venture__role">
-                {venture.role}{" "}
-                {venture.ownedBy && <span class="nowrap">(Owned by {venture.ownedBy})</span>}
-              </p>
-              <p class="venture__desc">{venture.summary}</p>
-              <a
-                class="arrow-link venture__more"
-                href={venture.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >{venture.linkLabel}</a>
-            </article>
-          ))
-        }
+    <!-- ── 03 Newsletter ───────────────────────────────────────────────── -->
+    <div class="home-section home-section--newsletter">
+      <p class="home-section__num"><span>03</span> / Newsletter</p>
+      <div class="home-section__body">
+        <NewsletterForm source="home" compact heading="Get new posts by email" />
       </div>
-    </section>
-
-    <!-- ── Services ─────────────────────────────────────────────────────── -->
-    <section class="section section--ruled" id="services">
-      <h2 class="kicker">Services</h2>
-      <div class="ruled-grid ruled-grid--services">
-        {
-          services.map((service) => (
-            <div class="service">
-              <svg class="icon" aria-hidden="true"><use href={`#${service.data.icon}`} /></svg>
-              <h3 class="service__title">{service.data.navLabel ?? service.data.title}</h3>
-              <p class="service__desc">{service.data.short}</p>
-              <a class="arrow-link arrow-link--sm service__more" href={`/services/${service.id}/`}>
-                Learn more<span class="sr-only"> about {service.data.title}</span> →
-              </a>
-            </div>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- ── Process ──────────────────────────────────────────────────────── -->
-    <section class="section section--ruled" id="process">
-      <h2 class="kicker">How I work</h2>
-      <ol class="steps">
-        <li class="step">
-          <svg class="icon icon--md" aria-hidden="true"><use href="#i-search" /></svg>
-          <p class="step__num">01</p>
-          <h3 class="step__title">Discover &amp; audit</h3>
-          <p class="step__desc">A full technical, content, and competitor audit — no guesswork, just opportunities.</p>
-        </li>
-        <li class="step">
-          <svg class="icon icon--md" aria-hidden="true"><use href="#i-map" /></svg>
-          <p class="step__num">02</p>
-          <h3 class="step__title">Strategy &amp; roadmap</h3>
-          <p class="step__desc">A prioritized plan tied to your goals — traffic, leads, or revenue.</p>
-        </li>
-        <li class="step">
-          <svg class="icon icon--md" aria-hidden="true"><use href="#i-sliders" /></svg>
-          <p class="step__num">03</p>
-          <h3 class="step__title">Build &amp; optimize</h3>
-          <p class="step__desc">Site, content, and technical fixes shipped and measured, not left in a slide deck.</p>
-        </li>
-        <li class="step">
-          <svg class="icon icon--md" aria-hidden="true"><use href="#i-bot" /></svg>
-          <p class="step__num">04</p>
-          <h3 class="step__title">Automate &amp; scale</h3>
-          <p class="step__desc">Repetitive work handed off to automations, so growth doesn't mean more headcount.</p>
-        </li>
-        <li class="step">
-          <svg class="icon icon--md" aria-hidden="true"><use href="#i-phone" /></svg>
-          <p class="step__num">05</p>
-          <h3 class="step__title">Track &amp; report</h3>
-          <p class="step__desc">Clear, honest reporting on what moved and why — no vanity metrics.</p>
-        </li>
-      </ol>
-      <p class="section__more">
-        <a class="arrow-link" href="/process/">See the full process →</a>
-      </p>
-    </section>
-
-    <!-- ── Packages ─────────────────────────────────────────────────────── -->
-    <section class="section section--ruled" id="pricing">
-      <h2 class="kicker">Packages</h2>
-      <div class="ruled-grid ruled-grid--plans">
-        <article class="plan">
-          <h3 class="plan__title">SEO Audit &amp; Sprint</h3>
-          <p class="plan__desc">A focused technical, on-page, and content audit with an action plan you can use right away. Perfect for getting started with SEO.</p>
-          <p class="plan__price">Custom pricing</p>
-          <a class="btn btn-secondary plan__cta" href="/#contact">Get a quote</a>
-        </article>
-
-        <article class="plan">
-          <span class="tag badge">MOST POPULAR</span>
-          <h3 class="plan__title">Growth Partner</h3>
-          <p class="plan__desc">An ongoing SEO &amp; digital marketing partnership — strategy, execution, and reporting every month. Built for teams ready to scale.</p>
-          <p class="plan__price">Custom pricing</p>
-          <a class="btn btn-primary plan__cta" href="/#contact">Get a quote</a>
-        </article>
-
-        <article class="plan">
-          <h3 class="plan__title">Automation Build</h3>
-          <p class="plan__desc">A custom AI/Python automation for reporting, lead handling, or content workflows. Built to save hours and run on autopilot.</p>
-          <p class="plan__price">Custom pricing</p>
-          <a class="btn btn-secondary plan__cta" href="/#contact">Get a quote</a>
-        </article>
-      </div>
-      <p class="section__more">
-        <a class="arrow-link" href="/pricing/">Compare packages and how pricing works →</a>
-      </p>
-    </section>
-
-    <!-- ── Blog ─────────────────────────────────────────────────────── -->
-    <section class="section section--ruled" id="blog">
-      <h2 class="kicker">Blog</h2>
-      <div class="posts">
-        {
-          posts.map((post) => (
-            <article class="post">
-              <h3 class="post__title">{post.data.title}</h3>
-              <p class="post__desc">{post.data.description}</p>
-              <a class="arrow-link arrow-link--sm" href={`/blog/${post.id}/`}>Read the post →</a>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <NewsletterForm
-      source="home"
-      compact
-      heading="Tips and tricks, straight to your inbox"
-      lede="Short, practical emails on SEO, marketing and AI automation — the things that worked, and the ones that only looked like they did."
-    />
-  </div>
-
-  <CtaBanner />
-
-  <!-- ── Contact ────────────────────────────────────────────────────────── -->
-  <div class="wrap">
-    <section class="contact" id="contact">
-      <div>
-        <span class="kicker">Let's connect</span>
-        <h2 class="contact__title">Let's automate your growth.</h2>
-        <p class="contact__lede">
-          Tell me a bit about your business and what you're trying to fix or grow — I'll get
-          back to you within a couple of days.
-        </p>
-
-        <ContactForm />
-      </div>
-
-      <aside class="details">
-        <h2 class="kicker">Details</h2>
-        <div>
-          <p class="details__label">Based in</p>
-          <p class="details__value">{SITE.based}</p>
-        </div>
-        <div>
-          <p class="details__label">LinkedIn</p>
-          <a class="details__link" href={SITE.linkedin} target="_blank" rel="noopener">/in/seo-kastriot-tanaj</a>
-        </div>
-        <div>
-          <p class="details__label">Resume</p>
-          <a class="details__link" href="/assets/kastriot-tanaj-cv.pdf" download>Download CV →</a>
-        </div>
-      </aside>
-    </section>
+    </div>
   </div>
 <script>
   const heroVideo = document.querySelector(".hero__video");

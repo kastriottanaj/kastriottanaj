@@ -20,9 +20,6 @@
    handful of real overrides are scoped under .nf-page.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* The page carries its own contact bar on mobile — one corner, one thing. */
-body:has(.nf-page) .whatsapp-fab { display: none; }
-
 .nf-page {
   --nf-ink-soft: var(--color-neutral-700);
   --nf-rule: color-mix(in srgb, var(--color-text) 22%, transparent);
@@ -344,8 +341,10 @@ body:has(.nf-page) .whatsapp-fab { display: none; }
   .nf-exit__lede { font-size: 16px; }
   .nf-exit__btn { min-width: 0; min-height: 48px; width: 100%; }
 
-  /* Room for the docked bar, so the footer's last row stays reachable. */
-  .footer__inner { padding-bottom: 112px; }
+  /* Room for the docked bar, so the footer's last row stays reachable. The
+     :has() lifts it above the footer's own padding in site.css, which would
+     otherwise win whenever the bundle puts site.css last. */
+  body:has(.nf-dock) .footer__inner { padding-bottom: 112px; }
 
   /* The drawing ends the phone on a ruled strip carrying one red action. */
   .nf-dock {

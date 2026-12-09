@@ -1,44 +1,107 @@
 ---
-import { COMPANY, SITE, SOCIALS } from "../lib/site";
+import { BOOKING, COMPANY, PROJECTS, SITE, SOCIALS } from "../lib/site";
 
 // Rendered at build time — no client JS needed to keep the year current, since
 // every deploy rebuilds. A stale year means a stale deploy, which is useful signal.
 const year = new Date().getFullYear();
+
+/* The on-site pages worth a link from every page. The legal ones sit in the
+   bottom row with the copyright instead. */
+const pages = [
+  { href: "/blog/", label: "Blog" },
+  { href: "/newsletter/", label: "Newsletter" },
+  { href: "/about/", label: "About" },
+  { href: "/rss.xml", label: "RSS" },
+];
+
+/* The last word of a name travels with its ↗ inside a nowrap span, so when
+   "AI SEO - Marketing Hub" wraps, the arrow can't end up on a line of its own. */
+function splitLastWord(text: string): [string, string] {
+  const i = text.lastIndexOf(" ");
+  return i < 0 ? ["", text] : [text.slice(0, i + 1), text.slice(i + 1)];
+}
 ---
 
 <footer class="footer">
   <div class="footer__inner">
-    <div class="footer__legal">
-      <p class="footer__copy">© {year} {SITE.name} — kastriottanaj.com</p>
-      <p class="footer__copy footer__company">
-        {/* The {" "} keeps "through" from running into the name: compressHTML drops
-            the whitespace at a line break next to an expression. */}
-        Commercial services, courses, and SaaS products are operated and billed through{" "}
-        <span class="nowrap">{COMPANY.legalName} ({COMPANY.jurisdiction}, USA).</span>
-      </p>
+    <div class="footer__top">
+      <section class="footer__contact" aria-labelledby="footer-contact">
+        <h2 class="footer__label" id="footer-contact">Get in touch</h2>
+        <a class="footer__email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        <p class="footer__note">
+          A question about a post, or something to talk through? Email me, or book a call.
+        </p>
+        <a
+          class="btn btn-primary footer__book"
+          href={BOOKING.href}
+          target="_blank"
+          rel="noopener"
+          data-booking
+          aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
+        >{BOOKING.label}</a>
+      </section>
+
+      <nav class="footer__col" aria-labelledby="footer-projects">
+        <h2 class="footer__label" id="footer-projects">Projects</h2>
+        <ul class="footer__list">
+          {
+            PROJECTS.map((project) => {
+              const [lead, last] = splitLastWord(project.name);
+              return (
+                <li>
+                  <a class="footer__link" href={project.href} target="_blank" rel="noopener">
+                    {lead}<span class="nowrap">{last}<svg class="icon footer__arrow" aria-hidden="true"><use href="#i-arrow-up-right" /></svg></span>
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer__col" aria-labelledby="footer-elsewhere">
+        <h2 class="footer__label" id="footer-elsewhere">Elsewhere</h2>
+        <ul class="footer__list">
+          {
+            SOCIALS.map((social) => (
+              <li>
+                <a class="footer__link" href={social.href} target="_blank" rel="noopener">
+                  <svg class="icon icon-brand footer__brand" aria-hidden="true"><use href={social.icon} /></svg>
+                  {social.label}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="footer__col" aria-labelledby="footer-site">
+        <h2 class="footer__label" id="footer-site">This site</h2>
+        <ul class="footer__list">
+          {pages.map((page) => (
+            <li><a class="footer__link" href={page.href}>{page.label}</a></li>
+          ))}
+        </ul>
+      </nav>
     </div>
-    <div class="footer__links">
-      <a class="footer__link" href="/use-cases/">Use cases</a>
-      <a class="footer__link" href="/newsletter/">Newsletter</a>
-      <a class="footer__link" href="/privacy/">Privacy</a>
-      <a class="footer__link" href="/terms/">Terms</a>
-      <a class="footer__link" href="/imprint/">Imprint</a>
-      <button class="footer__link footer__button" type="button" data-cookie-settings>Cookie settings</button>
-      <ul class="footer__socials">
-        {
-          SOCIALS.map((social) => (
-            <li>
-              <a
-                href={social.href}
-                target="_blank"
-                rel="noopener"
-                aria-label={`${SITE.name} on ${social.label}`}
-              >
-                <svg class="icon icon-brand" aria-hidden="true"><use href={social.icon} /></svg>
-              </a>
-            </li>
-          ))
-        }
+
+    <div class="footer__bottom">
+      <div class="footer__legal">
+        <p class="footer__copy">© {year} {SITE.name} — kastriottanaj.com</p>
+        <p class="footer__copy footer__company">
+          {/* The {" "} keeps "through" from running into the name: compressHTML drops
+              the whitespace at a line break next to an expression. */}
+          Commercial services, courses, and SaaS products are operated and billed through{" "}
+          <span class="nowrap">{COMPANY.legalName} ({COMPANY.jurisdiction}, USA).</span>
+        </p>
+      </div>
+      <ul class="footer__links">
+        <li><a class="footer__link" href="/privacy/">Privacy</a></li>
+        <li><a class="footer__link" href="/terms/">Terms</a></li>
+        <li><a class="footer__link" href="/imprint/">Imprint</a></li>
+        <li><button class="footer__link footer__button" type="button" data-cookie-settings>Cookie settings</button></li>
       </ul>
     </div>
   </div>

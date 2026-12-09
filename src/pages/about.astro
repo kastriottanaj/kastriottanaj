@@ -1,12 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
-import CtaBanner from "../components/CtaBanner.astro";
-import { SITE, SOCIALS, SOCIAL_URLS } from "../lib/site";
+import { BOOKING, PROJECTS, SITE, SOCIALS, SOCIAL_URLS, VENTURES } from "../lib/site";
 import "../styles/about.css";
 
 const title = `${SITE.jobTitle} — ${SITE.name}`;
 const description =
-  "Meet an SEO specialist and AI automation builder helping businesses grow visibility, win better leads, and reduce manual work. Book a strategy call.";
+  "About Kastriot Tanaj, SEO specialist and AI automation builder in Pristina: founder of Marketing Chains and of Visifluent, results from client work, and socials.";
 
 const heroImage = "/assets/about/kastriot-about-hero.webp";
 const portrait = "/assets/about/contact-kastriot-tanaj.webp";
@@ -19,36 +18,13 @@ const strip = [
   "Remote worldwide",
 ];
 
-const workOn = [
-  {
-    title: "Getting businesses found",
-    body: "Technical SEO, content and internal linking that connect websites with people already searching.",
-  },
-  {
-    title: "Removing repetitive work",
-    body: "Custom Python and AI workflows for reporting, lead routing, briefs and alerts.",
-  },
-];
-
-const steps = [
-  { num: "01", title: "Diagnose", body: "Find the visibility gaps and manual bottlenecks." },
-  { num: "02", title: "Build", body: "Implement the SEO fixes, systems and workflows." },
-  { num: "03", title: "Improve", body: "Track what moved, what didn't and what happens next." },
-];
-
-/* Every figure here is the one its own case study publishes — the STS pair is
-   the site's "0 → 178", not a rounder number that reads better. */
+/* Every figure here is the one its own case study published — the STS pair is
+   "0 → 178", not a rounder number that reads better. The case studies
+   themselves live on marketingchains.com now. */
 const results = [
   { from: "0", to: "1,800", label: "monthly impressions", client: "Gerti Foods" },
   { from: "0", to: "178", label: "monthly organic visits", client: "STS Bau" },
   { from: "11", to: "46", label: "pages indexed", client: "AS Real Estate" },
-];
-
-const whatIDo = [
-  { label: "SEO", href: "/services/seo/", desc: "Technical fixes, content and internal linking." },
-  { label: "Digital marketing", href: "/services/digital-marketing/", desc: "Campaigns that turn interest into leads." },
-  { label: "AI automation", href: "/services/ai-automation/", desc: "Workflows that remove manual work." },
-  { label: "Web development", href: "/services/web-development/", desc: "Fast websites built to rank." },
 ];
 
 const schema = [
@@ -97,11 +73,13 @@ const schema = [
           <div class="ab-hero__actions">
             <a
               class="ab-btn ab-btn--primary"
-              href={SITE.whatsappUrl}
+              href={BOOKING.href}
               target="_blank"
               rel="noopener"
-            >Book a strategy call</a>
-            <a class="ab-btn ab-btn--ghost" href="/work/">See my work</a>
+              data-booking
+              aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
+            >{BOOKING.label}</a>
+            <a class="ab-btn ab-btn--ghost" href="/blog/">Read the blog</a>
           </div>
           <p class="ab-hero__meta">
             <svg class="ab-hero__pin" aria-hidden="true"><use href="#i-pin" /></svg>
@@ -144,42 +122,26 @@ const schema = [
       </ul>
     </section>
 
-    <!-- ── What I work on / How I work ──────────────────────────────────── -->
+    <!-- ── What I'm building / Selected results ──────────────────────── -->
     <div class="ab-wrap">
-      <section class="ab-grid" aria-label="What I work on and how I work">
+      <section class="ab-grid" aria-label="What I'm building and selected results">
         <div class="ab-cell">
-          <h2 class="ab-h2">What I work on</h2>
-          <div class="ab-pair">
+          <h2 class="ab-h2">What I'm building</h2>
+          <ul class="ab-do">
             {
-              workOn.map((item) => (
-                <div>
-                  <h3 class="ab-h3">{item.title}</h3>
-                  <p class="ab-body">{item.body}</p>
-                </div>
-              ))
-            }
-          </div>
-        </div>
-
-        <div class="ab-cell">
-          <h2 class="ab-h2">How I work</h2>
-          <p class="ab-body ab-cell__lede">I work hands-on rather than advisory.</p>
-          <ol class="ab-steps">
-            {
-              steps.map((step) => (
+              PROJECTS.map((project) => (
                 <li>
-                  <p class="ab-steps__num">{step.num}</p>
-                  <h3 class="ab-h3">{step.title}</h3>
-                  <p class="ab-body">{step.body}</p>
+                  <a href={project.href} target="_blank" rel="noopener">
+                    {project.name}
+                    <span class="ab-sr-only"> (opens in a new tab)</span>
+                  </a>
+                  <span>{project.role}. {project.summary}</span>
                 </li>
               ))
             }
-          </ol>
+          </ul>
         </div>
-      </section>
 
-      <!-- ── Selected results / What I do ───────────────────────────────── -->
-      <section class="ab-grid ab-grid--ruled" aria-label="Selected results and services">
         <div class="ab-cell">
           <h2 class="ab-h2">Selected results</h2>
           <ul class="ab-results">
@@ -196,21 +158,10 @@ const schema = [
               ))
             }
           </ul>
-          <a class="ab-link" href="/work/">View all case studies <span aria-hidden="true">→</span></a>
-        </div>
-
-        <div class="ab-cell">
-          <h2 class="ab-h2">What I do</h2>
-          <ul class="ab-do">
-            {
-              whatIDo.map((item) => (
-                <li>
-                  <a href={item.href}>{item.label}</a>
-                  <span>{item.desc}</span>
-                </li>
-              ))
-            }
-          </ul>
+          <a class="ab-link" href={`${VENTURES.company.href}/case-studies`} target="_blank" rel="noopener">
+            Case studies at Marketing Chains&nbsp;<span aria-hidden="true">↗</span>
+            <span class="ab-sr-only"> (opens in a new tab)</span>
+          </a>
         </div>
       </section>
 
@@ -241,17 +192,4 @@ const schema = [
       </section>
     </div>
   </div>
-
-  <CtaBanner />
-
-  <a
-    class="ab-contact-bar"
-    href={SITE.whatsappUrl}
-    target="_blank"
-    rel="noopener"
-    aria-label={`Contact ${SITE.name} on WhatsApp`}
-  >
-    <svg aria-hidden="true"><use href="#i-phone" /></svg>
-    <span>Contact</span>
-  </a>
 </Base>

@@ -34,27 +34,7 @@ const PAGE_CARDS = [
   "/assets/ai-seo.webp", // SITE.ogImage — the fallback every other page uses
   "/assets/about/kastriot-about-hero.webp",
   "/assets/blog/kastriot-tanaj-blog.webp",
-  "/assets/bootcamps/hero-course.webp",
-  "/assets/bootcamps/kastriot-tanaj-seo-bootcamp.webp",
-  "/assets/bootcamps/kastriot-tanaj-wordpress-bootcamp.webp",
-  "/assets/contact/kastriot-tanaj-contact.webp",
   "/assets/newsletter/kastriot-tanaj-newsletter.webp",
-  "/assets/pricing/seo-automation-packages.webp",
-  "/assets/process/process-kastriot-tanaj.webp",
-  "/assets/services/kastriot-tanaj-services.webp",
-  "/assets/services/kastriot-tanaj-seo-services.webp",
-  "/assets/services/kastriot-tanaj-ai-automation-services.webp",
-  "/assets/services/kastriot-tanaj-digital-marketing-services.webp",
-  "/assets/services/kastriot-tanaj-web-development-services.webp",
-  "/assets/work/faralda-crane-hotel-amsterdam.webp",
-  "/assets/use-cases/albanien-shop-shopify-seo.webp",
-  "/assets/use-cases/at-bau-website.webp",
-  "/assets/use-cases/seo-automation-use-cases.webp",
-  // Case-study evidence. Wide, thin exports rather than art, so they letterbox
-  // rather than crop — see `fit` below.
-  "/assets/sts-evidence/organic-traffic.jpg",
-  "/assets/gerti-evidence/gsc-performance-28d.jpg",
-  "/assets/as-real-estate-evidence/performance.jpg",
 ];
 
 /** The off-white the site sits on, so a letterboxed card matches the page. */

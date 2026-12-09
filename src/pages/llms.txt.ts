@@ -1,23 +1,13 @@
 import type { APIContext } from "astro";
 import { getCollection } from "astro:content";
-import { COMPANY, SITE, SOCIALS } from "../lib/site";
+import { BOOKING, COMPANY, PROJECTS, SERVICES_HREF, SITE, SOCIALS, VENTURES } from "../lib/site";
 
 /** A plain-text map of the site for language models — see llmstxt.org. */
 export async function GET(context: APIContext) {
   const site = (context.site ?? new URL(SITE.url)).origin;
 
-  const services = (await getCollection("services")).sort((a, b) => a.data.order - b.data.order);
-  const useCases = (await getCollection("useCases", ({ data }) => !data.draft)).sort(
-    (a, b) => a.data.order - b.data.order
-  );
-  const bootcamps = (await getCollection("bootcamps", ({ data }) => !data.draft)).sort(
-    (a, b) => a.data.order - b.data.order
-  );
   const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-  );
-  const cases = (await getCollection("work", ({ data }) => !data.draft)).sort(
-    (a, b) => a.data.order - b.data.order
   );
 
   const list = (items: { url: string; name: string; note: string }[]) =>
@@ -29,7 +19,9 @@ export async function GET(context: APIContext) {
 
 ${SITE.jobTitle}, based in ${SITE.based}.
 
-The full text of every service, use case, bootcamp, case study and post is at ${site}/llms-full.txt.
+Founder of ${COMPANY.legalName} and of ${PROJECTS[0].name}. This is a personal site: the blog, the projects and a way to book a call. The services, pricing, case studies and courses that used to be here are on ${VENTURES.company.href} now.
+
+The full text of every post is at ${site}/llms-full.txt.
 
 ## Start here
 
@@ -38,69 +30,13 @@ ${list([
   {
     url: "/about/",
     name: "About",
-    note: "Who I am, what I work on, how I work, and the results behind it.",
+    note: "Who I am, what I'm building, results from client work, and where to follow along.",
   },
 ])}
 
-## Services
+## Projects
 
-${list([
-  {
-    url: "/services/",
-    name: "All services",
-    note: "SEO, digital marketing, AI automation and web development for businesses across Europe.",
-  },
-  ...services.map((s) => ({
-    url: `/services/${s.id}/`,
-    name: s.data.title,
-    note: s.data.short,
-  })),
-])}
-
-## Use cases
-
-${list([
-  {
-    url: "/use-cases/",
-    name: "All use cases",
-    note: "How the SEO, web and automation work applies to a specific industry — what breaks in that market, and what I'd do about it.",
-  },
-  ...useCases.map((u) => ({
-    url: `/use-cases/${u.id}/`,
-    name: u.data.title,
-    note: u.data.short,
-  })),
-])}
-
-## Bootcamps
-
-${list([
-  {
-    url: "/bootcamps/",
-    name: "All bootcamps",
-    note: "Self-paced SEO and WordPress bootcamps built from live client work, with lifetime access.",
-  },
-  ...bootcamps.map((b) => ({
-    url: `/bootcamps/${b.id}/`,
-    name: b.data.title,
-    note: b.data.short,
-  })),
-])}
-
-## Case studies
-
-${list([
-  {
-    url: "/work/",
-    name: "Selected work",
-    note: "Case studies for businesses that want more search visibility, qualified leads, and less manual work.",
-  },
-  ...cases.map((c) => ({
-    url: `/work/${c.id}/`,
-    name: c.data.title,
-    note: c.data.summary,
-  })),
-])}
+${PROJECTS.map((p) => `- [${p.name}](${p.href}): ${p.role}. ${p.summary}`).join("\n")}
 
 ## Writing
 
@@ -124,14 +60,11 @@ ${list([
   })),
 ])}
 
-## Working together
-
-- [Process](${site}/process/): The five phases every engagement runs through — audit, strategy, build, automate, report.
-- [Pricing](${site}/pricing/): The three packages, what each includes, and how a quote is put together.
-
 ## Contact
 
-- [Contact](${site}/contact/): Enquiries about SEO, digital marketing, AI automation and web development.
+- [${BOOKING.label}](${BOOKING.href}): A call with ${SITE.name}, booked on ${BOOKING.via}.
+- [Email](mailto:${SITE.email}): ${SITE.email}
+- [SEO services](${SERVICES_HREF}): Services, pricing and case studies, at ${COMPANY.legalName}.
 ${SOCIALS.map((social) => `- [${social.label}](${social.href})`).join("\n")}
 
 ## Legal

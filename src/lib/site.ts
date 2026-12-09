@@ -3,11 +3,13 @@
 export const SITE = {
   url: "https://kastriottanaj.com",
   name: "Kastriot Tanaj",
-  title: "SEO & AI Automation for Businesses — Kastriot Tanaj",
+  title: "Kastriot Tanaj — SEO Specialist and Founder of Visifluent",
   description:
-    "Grow traffic, win better leads, and save time with SEO, digital marketing, and AI automation across Europe. Book a strategy call.",
-  tagline: "SEO and AI automation for more traffic, better leads, and less manual work.",
+    "Notes on SEO, AI search and automation from Kastriot Tanaj, founder of Marketing Chains and of Visifluent, the SEO and AI visibility platform.",
+  tagline: "Notes on SEO, AI search and automation, and the products I'm building.",
   jobTitle: "SEO Specialist & AI Automation Builder",
+  /** Already published on /imprint/, /privacy/ and /terms/. */
+  email: "kastriot@kastriottanaj.com",
   locality: "Pristina",
   country: "XK",
   countryName: "Kosovo",
@@ -42,13 +44,16 @@ export const COMPANY = {
   registeredOffice: "8 The Green STE R, Dover, DE 19901, United States",
 } as const;
 
-/** Where the homepage sends people to learn about the company and the product
-    it owns. The hero credentials line and the "Companies & Products I Run"
-    cards both read these, so an address is changed here and nowhere else. */
+/** The company's site and the product it owns. The services, pricing, case
+    studies and courses that used to live on this site are on the company's
+    site now, so an address is changed here and nowhere else. */
 export const VENTURES = {
   company: { name: COMPANY.legalName, href: "https://marketingchains.com" },
   visifluent: { name: "Visifluent", domain: "visifluent.com", href: "https://visifluent.com" },
 } as const;
+
+/** Where the "Services ↗" nav link and every "SEO services" link go. */
+export const SERVICES_HREF = `${VENTURES.company.href}/services`;
 
 /** The date shown on /privacy/ and /terms/, and repeated in llms-full.txt.
     Bump it whenever either page's substance changes. */
@@ -92,32 +97,89 @@ export const SOCIAL_URLS = SOCIALS.map((s) => s.href);
     HTML, and the Conversions API posts server events against the same ID. */
 export const META_PIXEL_ID = "1616830733405682";
 
-/** The Skool community, announced on the homepage while it opens. The strip and
-    the band both send people to its Skool page, in a new tab since it is
-    another site, so the address is changed here and nowhere else. */
+/** The Skool community. Every link to it opens its Skool page in a new tab,
+    since it is another site, so the address is changed here and nowhere else. */
 export const COMMUNITY = {
   /** The community's name, as it is titled on Skool. */
   name: "AI SEO - Marketing Hub",
-  /** Kept short: it is set in caps and has to survive a phone-width strip. */
-  shortName: "SEO Community",
-  strip: "Opening soon · SEO automation community on Skool",
-  stripCta: "Join the waitlist",
   href: "https://www.skool.com/ai-seo-marketing-club-6607/about",
 } as const;
 
-export const NAV = [
-  { href: "/services/", label: "Services" },
-  { href: "/#community", label: "Community" },
-  { href: "/bootcamps/", label: "Bootcamps" },
-  { href: "/work/", label: "Work" },
-  { href: "/process/", label: "Process" },
-  { href: "/pricing/", label: "Pricing" },
-  { href: "/blog/", label: "Blog" },
-  { href: "/about/", label: "About" },
-  { href: "/contact/", label: "Contact" },
+/** Where every "Book a call" button goes: the nav, the homepage hero, the
+    footer, /about/ and the 404. WhatsApp for now. When a scheduling page exists
+    (Calendly, Cal.com…), change `href` and `via` here and every button follows.
+    `via` finishes the buttons' accessible name, "Book a call on WhatsApp". */
+export const BOOKING = {
+  label: "Book a call",
+  href: SITE.whatsappUrl,
+  via: "WhatsApp",
+} as const;
+
+/** What I'm building, in the order the homepage and /about/ show it. The first
+    entry is the featured one: it gets the wide card. Images live in
+    public/assets/projects/, all at the same 1.9:1 so no card crops its picture:
+    the two company cards are their own sites' share images, copied here because
+    the CSP only allows images from this origin, and the community card is the
+    Skool preview padded to that ratio with its own near-black edge. */
+export const PROJECTS = [
+  {
+    name: VENTURES.visifluent.name,
+    href: VENTURES.visifluent.href,
+    domain: VENTURES.visifluent.domain,
+    role: "Founder & lead developer",
+    tagline: "Google rankings and 5 AI engines, tracked together.",
+    summary:
+      "An all-in-one SEO and AI visibility platform built to audit websites, track daily Google rankings, and monitor brand mentions across ChatGPT, Perplexity, Claude, and Gemini.",
+    image: "/assets/projects/visifluent.webp",
+    imageWidth: 960,
+    imageHeight: 504,
+    imageAlt: "Visifluent: audit, track and grow your search traffic",
+  },
+  {
+    name: COMPANY.legalName,
+    href: VENTURES.company.href,
+    domain: "marketingchains.com",
+    role: "Founder & managing member",
+    tagline: undefined,
+    summary:
+      "My company: SEO services, website design and AI search visibility for businesses. Pricing and case studies are on its site.",
+    image: "/assets/projects/marketing-chains.webp",
+    imageWidth: 960,
+    imageHeight: 504,
+    imageAlt: "Marketing Chains LLC: SEO, websites and AI search visibility",
+  },
+  {
+    name: COMMUNITY.name,
+    href: COMMUNITY.href,
+    domain: "skool.com",
+    role: "Community on Skool",
+    tagline: undefined,
+    summary:
+      "A practical community for marketers, freelancers and business owners learning SEO, WordPress and AI automation, with SEO at the center.",
+    image: "/assets/projects/skool-community.webp",
+    imageWidth: 580,
+    imageHeight: 305,
+    imageAlt:
+      "The community on Skool: a classroom of SEO, WordPress and automation modules beside the latest member discussions.",
+  },
 ] as const;
 
-/** Options in the contact form's service select — also the server's allowlist. */
+export interface NavItem {
+  href: string;
+  label: string;
+  /** Leaves the site: opens in a new tab and carries an outward arrow. */
+  external?: boolean;
+}
+
+export const NAV: readonly NavItem[] = [
+  { href: "/blog/", label: "Blog" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/about/", label: "About" },
+  { href: SERVICES_HREF, label: "Services", external: true },
+];
+
+/** The contact form is gone from the site, but /api/lead still validates
+    against this list, so it stays until that endpoint is retired. */
 export const SERVICE_OPTIONS = [
   "SEO",
   "Digital Marketing",

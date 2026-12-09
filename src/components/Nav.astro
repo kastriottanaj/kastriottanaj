@@ -1,13 +1,15 @@
 ---
-import { NAV, SITE } from "../lib/site";
+import { BOOKING, NAV, SITE } from "../lib/site";
 
 const { pathname } = Astro.url;
 
 /** A nav entry is current when its path prefix matches — /blog/ covers /blog/a-post/. */
 function isCurrent(href: string) {
-  if (href.startsWith("/#")) return false; // homepage anchors are handled by scroll-spy
+  if (!href.startsWith("/") || href.startsWith("/#")) return false; // external, or a homepage anchor (scroll-spy)
   return pathname === href || (href !== "/" && pathname.startsWith(href));
 }
+
+const bookingLabel = `${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`;
 ---
 
 <nav class="nav">
@@ -15,35 +17,47 @@ function isCurrent(href: string) {
 
   <a
     class="nav__mobile-cta"
-    href={SITE.whatsappUrl}
+    href={BOOKING.href}
     target="_blank"
     rel="noopener"
-    aria-label={`Book a call with ${SITE.name} on WhatsApp at ${SITE.phoneDisplay}`}
-  >Book a call</a>
+    data-booking
+    aria-label={bookingLabel}
+  >{BOOKING.label}</a>
 
   <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
     <span class="nav__bars" aria-hidden="true"></span>
-    <span>Menu</span>
+    <span class="nav__toggle-label">Menu</span>
   </button>
 
   <div class="nav__menu" id="nav-menu">
     <ul class="nav__links">
       {
-        NAV.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
-              {item.label}
-            </a>
-          </li>
-        ))
+        NAV.map((item) =>
+          item.external ? (
+            <li>
+              <a class="nav__external" href={item.href} target="_blank" rel="noopener">
+                {item.label}
+                <svg class="icon nav__arrow" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <a href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ),
+        )
       }
     </ul>
     <a
       class="btn btn-primary"
-      href={SITE.whatsappUrl}
+      href={BOOKING.href}
       target="_blank"
       rel="noopener"
-      aria-label={`Book a call with ${SITE.name} on WhatsApp at ${SITE.phoneDisplay}`}
-    >Book a call</a>
+      data-booking
+      aria-label={bookingLabel}
+    >{BOOKING.label}</a>
   </div>
 </nav>

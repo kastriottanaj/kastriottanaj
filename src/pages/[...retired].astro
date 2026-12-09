@@ -1,0 +1,38 @@
+---
+/**
+ * One redirect stub per retired URL — see src/lib/retired.ts for the map and
+ * for why this is a file rather than a server redirect. Deliberately bare: no
+ * layout, no analytics, no scripts. A crawler reads the canonical and the
+ * refresh; a person sees the link for the instant before the refresh fires.
+ */
+import type { GetStaticPaths } from "astro";
+import { RETIRED } from "../lib/retired";
+
+export const getStaticPaths = (() =>
+  Object.entries(RETIRED).map(([from, to]) => ({
+    // "/services/seo/" → "services/seo": a rest param holds the slashes inside.
+    params: { retired: from.replace(/^\/|\/$/g, "") },
+    props: { to },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  to: string;
+}
+
+const { to } = Astro.props;
+const host = new URL(to).host;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>This page moved to {host}</title>
+    <link rel="canonical" href={to} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+  </head>
+  <body>
+    <p>This page moved to <a href={to}>{to}</a>.</p>
+  </body>
+</html>

@@ -6,15 +6,12 @@
    and the CTA band height (94/106.3) — all inside 0.8%. Its own insets
    disagree with each other by up to 17px, so everything here composes on
    --measure / --gutter instead, which is what makes the nav, the hero copy,
-   the grid and the CTA band share one left edge.
+   the grid and the footer share one left edge.
 
    This file is bundled BEFORE modernist.css and site.css, so a bare
    single-class rule loses every tie. Page classes are prefixed ab- and the
    handful of real overrides are scoped under .ab-page.
    ═══════════════════════════════════════════════════════════════════════════ */
-
-/* The page carries its own contact bar on mobile — one corner, one thing. */
-body:has(.ab-page) .whatsapp-fab { display: none; }
 
 .ab-page {
   --ab-photo: 402px;          /* hero photo height, 357 drawn px ÷ 0.887 */
@@ -231,44 +228,11 @@ body:has(.ab-page) .whatsapp-fab { display: none; }
   letter-spacing: -0.01em;
 }
 
-.ab-h3 {
-  margin: 0 0 10px;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.3;
-}
-
 .ab-body {
   margin: 0;
   font-size: 14px;
   line-height: 1.57;
   color: var(--ab-ink-soft);
-}
-
-.ab-pair {
-  margin-top: 21px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
-}
-
-.ab-cell__lede { margin-bottom: 15px; }
-
-.ab-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;   /* wide enough that "happens next." stays on the drawn second line */
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ab-steps__num {
-  margin: 0 0 6px;
-  color: var(--color-accent);
-  font-family: var(--font-heading);
-  font-size: 14px;
-  font-weight: 800;
 }
 
 /* ── Selected results ──────────────────────────────────────────────────── */
@@ -308,7 +272,7 @@ body:has(.ab-page) .whatsapp-fab { display: none; }
 }
 .ab-page .ab-link:hover { color: var(--color-accent-600); }
 
-/* ── What I do ─────────────────────────────────────────────────────────── */
+/* ── What I'm building ────────────────────────────────────────────────── */
 
 .ab-do { margin: 0; padding: 0; list-style: none; }
 .ab-do li {
@@ -382,10 +346,6 @@ body:has(.ab-page) .whatsapp-fab { display: none; }
 .ab-page .ab-follow__list a:hover .ab-follow__label,
 .ab-page .ab-follow__list a:hover .ab-follow__icon { color: var(--color-accent-600); }
 
-/* ── Mobile contact bar ────────────────────────────────────────────────── */
-
-.ab-contact-bar { display: none; }
-
 /* ── Responsive ────────────────────────────────────────────────────────────
    The drawing's phone puts the copy above a full-bleed photo, with the
    portrait straddling the photo's bottom edge and the strip folded to 2×2. */
@@ -456,8 +416,6 @@ body:has(.ab-page) .whatsapp-fab { display: none; }
 }
 
 @media (max-width: 700px) {
-  .ab-pair { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .ab-steps { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ab-results { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .ab-results li + li {
     padding-left: 0;
@@ -475,42 +433,4 @@ body:has(.ab-page) .whatsapp-fab { display: none; }
     border-left: 0;
     border-top: var(--rule) solid color-mix(in srgb, var(--color-text) 14%, transparent);
   }
-
-  /* Room for the fixed bar, so the footer's last row stays reachable. */
-  .footer__inner { padding-bottom: 96px; }
-
-  .ab-contact-bar {
-    position: fixed;
-    z-index: 30;
-    right: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    left: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    height: 53px;
-    border-radius: 999px;
-    background: var(--color-accent);
-    color: #fff;
-    font-family: var(--font-heading);
-    font-size: 15px;
-    font-weight: 800;
-    text-decoration: none;
-    box-shadow: 0 6px 20px rgba(32, 30, 29, 0.22);
-  }
-  .ab-contact-bar svg {
-    width: 18px;
-    height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .cookie-consent:not([hidden]) ~ .ab-contact-bar { display: none; }
-}
-
-@media print {
-  .ab-contact-bar { display: none; }
 }
