@@ -1,15 +1,16 @@
 ---
 import Base from "../layouts/Base.astro";
-import { SITE, COMPANY, LEGAL_UPDATED } from "../lib/site";
+import { SITE, COMMUNITY, COMPANY, LEGAL_UPDATED, VENTURES } from "../lib/site";
 
 /** Indexable and in sitemap-pages.xml, for the same reason as /privacy/. */
 
 const updated = LEGAL_UPDATED;
+const companySite = new URL(VENTURES.company.href).host;
 ---
 
 <Base
   title={`Terms & Conditions — ${SITE.name}`}
-  description="The terms you accept by using this site, and how they relate to paid work, bootcamps and the newsletter."
+  description="The terms you accept by using this site, and how they relate to paid work, courses and the newsletter."
 >
   <div class="wrap">
     <header class="page-head">
@@ -43,9 +44,10 @@ const updated = LEGAL_UPDATED;
 
       <h2>The site is information, not an offer</h2>
       <p>
-        The services, packages, prices and results described here are for information. Nothing on
-        this site is a binding offer, and publishing a price does not oblige us to accept a
-        project at it.
+        This is a personal site: articles, projects and ways to get in touch. The articles are
+        general information, not advice on your particular situation, and nothing on this site is a
+        binding offer. Our services and prices are on{" "}
+        <a href={VENTURES.company.href} target="_blank" rel="noopener">{companySite}</a>.
       </p>
       <p>
         Paid work begins only when we have both agreed a scope in writing — a proposal, statement
@@ -53,9 +55,9 @@ const updated = LEGAL_UPDATED;
         agreement wins.</strong>
       </p>
 
-      <h2>Case studies and results</h2>
+      <h2>Client results</h2>
       <p>
-        The outcomes shown in case studies and use cases happened for those clients, in their
+        The client results shown on this site happened for those clients, in their
         markets, with their budgets and constraints. They are evidence of what we have done, not a
         forecast of what your project will do. Search and advertising results depend on factors
         outside our control, and we do not guarantee rankings, traffic or revenue.
@@ -64,14 +66,14 @@ const updated = LEGAL_UPDATED;
       <h2>Using the site</h2>
       <p>You agree not to:</p>
       <ul>
-        <li>submit false information or somebody else's personal details through the forms;</li>
+        <li>submit false information or somebody else's personal details through the newsletter form;</li>
         <li>attempt to break, overload or gain unauthorised access to the site or its server;</li>
         <li>scrape it in a way that degrades it for other people;</li>
-        <li>use the contact form or newsletter to send unsolicited commercial messages.</li>
+        <li>use the newsletter form or our contact details to send unsolicited commercial messages.</li>
       </ul>
       <p>
-        Forms are rate-limited and protected against automated abuse. We may block access that
-        breaches these terms.
+        The newsletter form is rate-limited and protected against automated abuse. We may block
+        access that breaches these terms.
       </p>
 
       <h2>Intellectual property</h2>
@@ -93,18 +95,21 @@ const updated = LEGAL_UPDATED;
         sending it.
       </p>
 
-      <h2>Bootcamps and the community</h2>
+      <h2>Services, courses, the community and {VENTURES.visifluent.name}</h2>
       <p>
-        Bootcamps and the community are described here ahead of opening, and those descriptions may
-        change before they launch. Joining either is subject to its own terms and pricing at the
-        time you enrol, together with the terms of any third-party platform it runs on — the
-        community is planned for Skool, which has its own terms and privacy policy.
+        This site links to what {COMPANY.legalName} sells, but you do not buy any of it here. Our
+        services, our training and courses, the {COMMUNITY.name} community on Skool and{" "}
+        {VENTURES.visifluent.name} are covered by the{" "}
+        <a href={`${VENTURES.company.href}/terms`} target="_blank" rel="noopener">{COMPANY.legalName} terms</a>.
+        Skool's own terms and privacy policy also apply to your account there.
       </p>
 
       <h2>Links to other sites</h2>
       <p>
-        Links to other sites are there because they were useful. We do not control them and are not
-        responsible for their content, their terms or how they handle your data.
+        Some links go to our own sites, {companySite} and {VENTURES.visifluent.domain}, which have
+        their own terms and privacy policies. The rest are there because they were useful. We do not
+        control those sites and are not responsible for their content, their terms or how they
+        handle your data.
       </p>
 
       <h2>Availability and liability</h2>
@@ -114,7 +119,7 @@ const updated = LEGAL_UPDATED;
       </p>
       <p>
         To the extent the law allows, we are not liable for indirect or consequential loss, lost
-        profit, lost revenue or lost data arising from your use of this site.
+        profit, lost revenue or lost data arising from your use of this site.{" "}
         <strong
           >Nothing here limits liability for death or personal injury caused by negligence, for
           fraud, or for anything else that cannot lawfully be limited.</strong
@@ -154,7 +159,7 @@ const updated = LEGAL_UPDATED;
 
       <h2>Contact</h2>
       <p>
-        Questions about these terms:
+        Questions about these terms:{" "}
         <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a>.
       </p>
     </div>

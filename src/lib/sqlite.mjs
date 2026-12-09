@@ -3,14 +3,15 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
 /**
- * The one SQLite connection, shared by the lead store and the newsletter store.
+ * The one SQLite connection: the newsletter's subscribers, and what is left of
+ * the enquiries from the old contact form. The file is still called leads.db.
  *
- * Plain JavaScript rather than TypeScript on purpose: scripts/send-newsletter.mjs
- * imports this straight from node, with no build step in between. Everything
- * that touches it from Astro is still type-checked through JSDoc.
+ * Plain JavaScript rather than TypeScript on purpose: scripts/ import this
+ * straight from node, with no build step in between. Everything that touches it
+ * from Astro is still type-checked through JSDoc.
  *
- * One file, one connection: the nightly backup (deploy/backup-leads.sh) then
- * covers subscribers as well as leads without knowing they exist.
+ * One file, so the nightly backup (deploy/backup-leads.sh) covers both tables
+ * without knowing they exist.
  */
 
 const DB_PATH = resolve(process.env.LEADS_DB_PATH ?? "./data/leads.db");

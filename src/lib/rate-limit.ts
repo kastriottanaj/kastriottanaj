@@ -2,7 +2,7 @@
  * Fixed-window rate limit, per IP, in process memory.
  *
  * Single Node process behind Caddy, so a shared store would be overkill. A
- * restart clears the counters, which is an acceptable trade for a contact form.
+ * restart clears the counters, which is an acceptable trade for a sign-up form.
  */
 
 const WINDOW_MS = 10 * 60 * 1000; // 10 minutes

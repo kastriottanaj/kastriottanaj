@@ -64,7 +64,7 @@ export async function limitedFormData(request: Request): Promise<FormData> {
  * kastriottanaj.com resolves straight to this box — the nameservers are
  * Hostinger's, there is no Cloudflare in front. Trusting it let anyone choose
  * their own identity for the per-IP rate limit, and choose the IP stored with
- * every lead, every subscriber, and every opt-in record sent to MailerLite.
+ * every subscriber and every opt-in record sent to MailerLite.
  *
  * Putting Cloudflare back in front means reversing this: read CF-Connecting-IP
  * again, restore `header_up -CF-Connecting-IP` in the Caddyfile, and run

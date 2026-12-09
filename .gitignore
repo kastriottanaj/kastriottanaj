@@ -10,7 +10,7 @@ node_modules/
 .env.production
 .env.local
 
-# Lead database (lives on the server, not in the repo)
+# Subscriber database (lives on the server, not in the repo)
 data/
 
 # OS noise

@@ -34,8 +34,8 @@ const schema = [
   },
 ];
 
-// Same optional switch as the contact form: unset means the honeypot and the
-// server-side rate limit carry spam duty alone.
+// Optional: unset means the honeypot and the server-side rate limit carry spam
+// duty alone.
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 
@@ -86,7 +86,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
               <input type="text" id="nl-hero-company" name="company" tabindex="-1" autocomplete="off" />
             </div>
 
-            {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" />}
+            {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" data-appearance="interaction-only" />}
 
             <button class="nl-button" type="submit">Send me the tips</button>
           </form>
@@ -319,7 +319,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
           <input type="text" id="nl-cta-company" name="company" tabindex="-1" autocomplete="off" />
         </div>
 
-        {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" />}
+        {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" data-appearance="interaction-only" />}
 
         <button class="nl-button nl-button--light" type="submit">Subscribe free</button>
       </form>
@@ -415,7 +415,11 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
   .nl-signup { margin-top: 12px; }
 
-  .nl-form { display: flex; align-items: flex-start; gap: 8px; }
+  .nl-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+  /* Turnstile's box: a row of its own under the field, and 0px tall unless it
+     wants a click. The negative margin is the row gap a hidden one would leave. */
+  .nl-form .cf-turnstile { order: 1; flex: 0 0 100%; }
+  .nl-form:has(.cf-turnstile) { margin-bottom: -8px; }
   /* site.js swaps the form for the status panel with .hidden — the display
      rule above would otherwise keep it on screen. */
   .nl-form[hidden] { display: none; }
@@ -731,9 +735,12 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     .nl-hero__lede br { display: none; }
 
     .nl-signup { margin-top: 20px; }
-    .nl-form { flex-direction: column; gap: 10px; }
+    .nl-form { flex-flow: column; gap: 10px; }
+    .nl-form .cf-turnstile { flex-basis: auto; }
+    .nl-form:has(.cf-turnstile) { margin-bottom: -10px; }
     .nl-form__field { width: 100%; }
-    .nl-input { width: 100%; height: 46px; }
+    /* Below 16px, iOS zooms the page when the field takes focus. */
+    .nl-input { width: 100%; height: 46px; font-size: 16px; }
     .nl-button { width: 100%; height: 46px; font-size: 15px; }
     .nl-hero__note { font-size: 13px; }
 
@@ -783,7 +790,7 @@ const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
       padding: 18px var(--nl-pad) 20px;
     }
     .nl-cta__title { font-size: 19px; line-height: 1.25; }
-    .nl-form--cta { margin-top: 14px; flex-direction: column; gap: 10px; }
+    .nl-form--cta { margin-top: 14px; gap: 10px; }
     .nl-form--cta .nl-input { width: 100%; height: 46px; }
     .nl-button--light { width: 100%; height: 46px; font-size: 15px; }
   }

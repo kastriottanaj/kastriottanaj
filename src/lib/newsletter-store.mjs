@@ -49,13 +49,21 @@ function db() {
   `);
   database.exec("CREATE INDEX IF NOT EXISTS idx_subscribers_status ON subscribers (status)");
 
-  // Added after the table already existed on the server, so it arrives as a
-  // migration rather than a column in the CREATE above. It records the moment
-  // an address was handed to MailerLite: from then on its real status lives
-  // there, and a row here that says `pending` says nothing about consent.
+  // Added after the table already existed on the server, so they arrive as a
+  // migration rather than columns in the CREATE above.
+  //
+  // mailerlite_at: when an address was handed to MailerLite. From then on its
+  // real status lives there, and a row here that says `pending` says nothing
+  // about consent.
+  //
+  // mailerlite_settled_at: when MailerLite last told us that status was final —
+  // they confirmed there, or left. The nightly clean-up then never has to ask
+  // about that person again (retention.mjs).
   const columns = /** @type {any[]} */ (database.prepare("PRAGMA table_info(subscribers)").all());
-  if (!columns.some((column) => column.name === "mailerlite_at")) {
-    database.exec("ALTER TABLE subscribers ADD COLUMN mailerlite_at TEXT");
+  for (const added of ["mailerlite_at", "mailerlite_settled_at"]) {
+    if (!columns.some((column) => column.name === added)) {
+      database.exec(`ALTER TABLE subscribers ADD COLUMN ${added} TEXT`);
+    }
   }
 
   // One row per (issue, subscriber). The UNIQUE constraint is what makes a
@@ -273,10 +281,9 @@ export function recordSend(issue, subscriberId) {
 }
 
 /**
- * Stamps an address as handed to MailerLite. Nothing else reads this yet — it
- * exists so the local table can be told apart later: an old row still pending
- * because nobody clicked our link, versus one whose confirmation happened in
- * MailerLite and was never mirrored back.
+ * Stamps an address as handed to MailerLite, which is what tells an old row
+ * still pending because nobody clicked our link from one whose confirmation
+ * happened in MailerLite and was never mirrored back.
  *
  * @param {string} email
  */
@@ -284,6 +291,83 @@ export function markHandedOff(email) {
   db()
     .prepare("UPDATE subscribers SET mailerlite_at = datetime('now') WHERE email = ?")
     .run(normalizeEmail(email));
+}
+
+/** A sign-up nobody confirmed here, counted from its last confirmation mail. A
+ *  delivery that failed leaves no such date, so the row's own age stands in. */
+const UNCONFIRMED_SINCE =
+  "status = 'pending' AND COALESCE(confirm_sent_at, created_at) < datetime('now', ?)";
+
+/**
+ * Sign-ups still waiting for a confirmation after `days`.
+ *
+ * These are candidates, not a list to delete: somebody who confirmed through
+ * MailerLite reads `pending` here too. See retention.mjs, which asks first.
+ *
+ * @param {number} days
+ * @returns {{ id: number, email: string, handedOff: boolean }[]}
+ */
+export function expiredSignups(days) {
+  const rows = /** @type {any[]} */ (
+    db()
+      .prepare(
+        `SELECT id, email, mailerlite_at FROM subscribers
+         WHERE ${UNCONFIRMED_SINCE} AND mailerlite_settled_at IS NULL
+         ORDER BY id`
+      )
+      .all(`-${days} days`)
+  );
+
+  return rows.map((row) => ({
+    id: Number(row.id),
+    email: String(row.email),
+    handedOff: row.mailerlite_at !== null,
+  }));
+}
+
+/**
+ * Deletes one of those, along with any record of issues sent to it. The age test
+ * is repeated because asking MailerLite takes time: somebody who signs up again
+ * in the meantime keeps their new sign-up.
+ *
+ * @param {number} id
+ * @param {number} days
+ * @returns {boolean} Whether a row was deleted.
+ */
+export function deleteExpiredSignup(id, days) {
+  const { changes } = db()
+    .prepare(`DELETE FROM subscribers WHERE id = ? AND ${UNCONFIRMED_SINCE}`)
+    .run(id, `-${days} days`);
+  if (!changes) return false;
+
+  db().prepare("DELETE FROM newsletter_sends WHERE subscriber_id = ?").run(id);
+  return true;
+}
+
+/** Records that MailerLite has a final answer for this person. @param {number} id */
+export function markSettled(id) {
+  db()
+    .prepare("UPDATE subscribers SET mailerlite_settled_at = datetime('now') WHERE id = ?")
+    .run(id);
+}
+
+/**
+ * The last few people MailerLite recognised, to check that a key still opens the
+ * same account.
+ *
+ * @param {number} limit
+ * @returns {string[]}
+ */
+export function settledAddresses(limit) {
+  const rows = /** @type {any[]} */ (
+    db()
+      .prepare(
+        `SELECT email FROM subscribers WHERE mailerlite_settled_at IS NOT NULL
+         ORDER BY mailerlite_settled_at DESC, id DESC LIMIT ?`
+      )
+      .all(limit)
+  );
+  return rows.map((row) => String(row.email));
 }
 
 /**

@@ -81,37 +81,13 @@ const [firstName, ...surname] = SITE.name.split(" ");
   prefix="og: https://ogp.me/ns# article: https://ogp.me/ns/article# profile: https://ogp.me/ns/profile#"
 >
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-
-      let consentChoice = null;
-      try {
-        consentChoice = localStorage.getItem('cookie-consent');
-      } catch (_) {}
-
-      const optionalStorage = consentChoice === 'accepted' ? 'granted' : 'denied';
-      gtag('consent', 'default', {
-        ad_storage: optionalStorage,
-        ad_user_data: optionalStorage,
-        ad_personalization: optionalStorage,
-        analytics_storage: optionalStorage,
-        functionality_storage: optionalStorage,
-        personalization_storage: optionalStorage,
-        security_storage: 'granted',
-        wait_for_update: 500
-      });
-
-      gtag('js', new Date());
-      gtag('config', 'G-9Q01WMYX5J');
-    </script>
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-9Q01WMYX5J"></script>
-
-    <MetaPixel />
-
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    {/* Google Analytics has no tag here on purpose: site.js fetches it once the
+        visitor accepts. This is the pixel's queueing stub, which fetches nothing
+        either until then. */}
+    <MetaPixel />
 
     {
       preloadImage && (

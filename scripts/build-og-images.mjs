@@ -35,6 +35,7 @@ const PAGE_CARDS = [
   "/assets/about/kastriot-about-hero.webp",
   "/assets/blog/kastriot-tanaj-blog.webp",
   "/assets/newsletter/kastriot-tanaj-newsletter.webp",
+  "/assets/projects/visifluent-card.webp",
 ];
 
 /** The off-white the site sits on, so a letterboxed card matches the page. */

@@ -28,6 +28,11 @@ The full text of every post is at ${site}/llms-full.txt.
 ${list([
   { url: "/", name: "Home", note: SITE.tagline },
   {
+    url: "/projects/",
+    name: "Projects",
+    note: "What I'm building: a product, a company and a community, with what each one does.",
+  },
+  {
     url: "/about/",
     name: "About",
     note: "Who I am, what I'm building, results from client work, and where to follow along.",
@@ -70,7 +75,7 @@ ${SOCIALS.map((social) => `- [${social.label}](${social.href})`).join("\n")}
 ## Legal
 
 - [Privacy Policy](${site}/privacy/): What the site collects, why, which processors see it, how long it is kept, and the rights you have over it.
-- [Terms & Conditions](${site}/terms/): The terms for using the site, and how they relate to paid work, bootcamps and the newsletter.
+- [Terms & Conditions](${site}/terms/): The terms for using the site, and how they relate to paid work, courses and the newsletter.
 - [Imprint](${site}/imprint/): Who operates the site — ${COMPANY.legalName}, a ${COMPANY.jurisdiction} ${COMPANY.entityType} — with its contact details and registered agent.
 `;
 

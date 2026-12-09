@@ -52,7 +52,7 @@ chown caddy:caddy /var/log/caddy
 
 # adduser --system creates the home as 0750, which Caddy (a different user)
 # cannot traverse — every request 403s with "permission denied" on dist/client.
-# Open traversal on the app root, but keep the lead database private to the
+# Open traversal on the app root, but keep the database private to the
 # service user: it must not become readable just because the web server needs
 # to reach the build output two directories away.
 chmod 755 "$APP_ROOT"
@@ -101,10 +101,9 @@ SMTP_HOST=smtp.hostinger.com
 SMTP_PORT=587
 SMTP_USER=kastriot@kastriottanaj.com
 SMTP_PASSWORD=
-LEAD_TO_EMAIL=kastriot@kastriottanaj.com
 # TURNSTILE_SECRET_KEY=
 EOF
-  echo "  created /etc/kastriottanaj/env — FILL THIS IN before the form can send mail"
+  echo "  created /etc/kastriottanaj/env — FILL THIS IN before the newsletter form can send mail"
 fi
 # root:deploy 640 — the build needs to read PUBLIC_* vars from here. This is not
 # a real widening: the service runs as deploy, so that user's processes already
@@ -195,11 +194,13 @@ install -m 644 "$APP_ROOT/current/deploy/kastriottanaj.service" /etc/systemd/sys
 install -m 644 "$APP_ROOT/current/deploy/Caddyfile" /etc/caddy/Caddyfile
 systemctl daemon-reload
 
-log "Nightly database backup"
-install -m 755 "$APP_ROOT/current/deploy/backup-leads.sh" /usr/local/bin/backup-leads.sh
-cat > /etc/cron.d/kastriottanaj-backup <<EOF
-15 3 * * * ${APP_USER} /usr/local/bin/backup-leads.sh >> /var/log/lead-backup.log 2>&1
-EOF
+log "Nightly database job"
+# Nothing to install: every deploy makes sure deploy/nightly.sh (backup, then
+# clean-up) is in ${APP_USER}'s own crontab. The backup used to have a cron file
+# here that logged to /var/log, where this user cannot create a file — so unless
+# somebody made the log by hand, the shell gave up before the backup started.
+rm -f /etc/cron.d/kastriottanaj-backup /usr/local/bin/backup-leads.sh
+echo "  scheduled by deploy.sh"
 
 cat <<EOF
 

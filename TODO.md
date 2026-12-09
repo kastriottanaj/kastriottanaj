@@ -1,11 +1,11 @@
 # TODO
 
 What is still open on kastriottanaj.com, and the traps worth knowing before
-touching the server. Last reviewed 23 September 2026.
+touching the server. Last reviewed 9 December 2026.
 
 ---
 
-## 1. Legal — four questions for a lawyer
+## 1. Legal — questions for a lawyer
 
 `/privacy/` and `/terms/` are live. None of the items below makes a statement on
 those pages untrue — each is a question of whether a clause holds up, or whether
@@ -16,8 +16,8 @@ clause it affects.
 
 The controller is a US company with no EU establishment, so Art. 27 applies
 unless the 27(2) exemption fits. That exemption needs processing to be
-*occasional*. A permanently available lead form and newsletter aimed largely at
-EU clients is regular and deliberate, so the exemption looks like a poor fit.
+*occasional*. A permanently available newsletter aimed largely at EU readers is
+regular and deliberate, so the exemption looks like a poor fit.
 
 **If one is appointed:** name them in `src/pages/privacy.astro`, under
 *Who is responsible*.
@@ -41,12 +41,12 @@ It is the natural default now the company is formed there, but most clients are
 EU businesses and consumers, against whom a Delaware forum clause is of limited
 practical use. Keep, change, or drop.
 
-### 1.5 Hostinger DPA — smaller version of the Hetzner gap
+### 1.5 Hostinger DPA — published, nothing to sign
 
-Hostinger relays form notifications over SMTP, so lead names, emails and messages
-pass through it: that makes them a processor, and Art. 28 wants a written
-agreement. Much smaller than the Hetzner gap was — the mail is transient rather
-than stored — but worth checking whether they offer one to accept.
+Hostinger hosts the mailbox, so emails and copies of the old form enquiries are
+stored there: that makes them a processor, and Art. 28 wants a written agreement.
+Their Data Processing Addendum (hostinger.com/legal/dpa, read 9 December 2026) is
+annexed to their Terms of Service and covers Email Services.
 
 **Done already:** Hetzner's DPA accepted in the customer portal. MailerLite's
 forms part of their Terms of Use, so it was already concluded.
@@ -82,9 +82,10 @@ in `llms-full.txt.ts`. The entity details come from `COMPANY` in `src/lib/site.t
   comparing computed colour against computed background. It currently exists only
   as a throwaway script. Making it a checked-in command next to `check:csp` would
   catch the next stray red in CI instead of a person noticing.
-- **Case-study videos are 10–12 MB** (`as-real-estate` 12M, `sts-bau` 11M,
-  `gerti-foods` 10M). `preload="none"` means they cost nothing until played, so
-  this only matters if play-to-first-frame should be faster.
+- **An unused hash in the CSP.** `sha256-s8JG7eCb…` in `deploy/Caddyfile` allowed
+  the inline Google tag, which went when Analytics moved behind "Accept"
+  (`src/scripts/site.js`). Harmless. Drop it the next time the file is installed
+  for another reason.
 - **`RESEND_API_KEY` in `/etc/kastriottanaj/env` is unused.** Nothing reads it —
   mail goes through nodemailer over SMTP. A live key with no purpose; worth
   revoking at Resend.
@@ -125,11 +126,11 @@ and silently broke a working CSP hash. Edit the repo file, install it whole,
 
 ### 3.2 A `PUBLIC_*` var can add an inline script CI cannot see
 
-`npm run check:csp` hashes the inline scripts a build actually emits. Setting
-`PUBLIC_TURNSTILE_SITE_KEY` made `ContactForm.astro` emit a fourth one, and that
-script exists **only where the var is set** — the server. CI and a laptop both
-passed while the enforced policy blocked the live widget; with a valid secret in
-place, `verifyTurnstile` then rejected every submission.
+`npm run check:csp` hashes the inline scripts a build actually emits. With
+`PUBLIC_TURNSTILE_SITE_KEY` set, the newsletter form emits one more, and that
+script exists **only where the var is set** — the server. When it first went in,
+CI and a laptop both passed while the enforced policy blocked the live widget;
+with a valid secret in place, `verifyTurnstile` then rejected every submission.
 
 After changing anything gated behind a `PUBLIC_*` var, run the check where the
 var is set:
@@ -181,9 +182,10 @@ and the per-IP rate limit keep working on their own.
 A 200 proves the page served, not that the page works. Under an enforced CSP,
 check that the tags actually survived:
 
-- `typeof gtag === 'function'` and `dataLayer.length > 0`
-- `fbq.loaded === true` — the real check, because the `fbq` stub exists even when
-  `fbevents.js` was blocked
+- before "Accept": no request to Google or Meta at all, which `/privacy/` promises
+- after it: `typeof gtag === 'function'` and `dataLayer.length > 0`
+- after it: `fbq.loaded === true` — the real check, because the `fbq` stub exists
+  even when `fbevents.js` was blocked
 - the `securitypolicyviolation` DOM event, which fires under report-only too, so
   it predicts exactly what enforcing would block
 

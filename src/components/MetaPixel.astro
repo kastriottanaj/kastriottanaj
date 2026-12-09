@@ -19,8 +19,8 @@ import { META_PIXEL_ID } from "../lib/site";
  * with no way to honour the banner, and the banner itself needs JS to appear.
  */
 
-// Baked in the way the GA tag in Base.astro is: the ID is a public identifier,
-// and the production build runs on the server, where a repo constant needs no
+// Baked in the way the GA ID in site.js is: the ID is a public identifier, and
+// the production build runs on the server, where a repo constant needs no
 // deploy-time configuration. PUBLIC_META_PIXEL_ID overrides it; setting that to
 // an empty string switches the pixel off.
 const raw = (import.meta.env.PUBLIC_META_PIXEL_ID ?? META_PIXEL_ID).trim();
@@ -30,8 +30,6 @@ const raw = (import.meta.env.PUBLIC_META_PIXEL_ID ?? META_PIXEL_ID).trim();
 // so localhost browsing never lands in the real pixel's data.
 const pixelId = import.meta.env.PROD && /^\d{6,20}$/.test(raw) ? raw : null;
 
-/* Wrapped in an IIFE: the gtag block in Base.astro declares its own top-level
-   `consentChoice`, and a second `let` of that name would be a SyntaxError. */
 /* Meta's own snippet defines the stub and injects the <script> in one breath.
    These are split so the stub is always present and the network request is
    deferred: init and PageView queue up, and __loadMetaPixel() — called here for

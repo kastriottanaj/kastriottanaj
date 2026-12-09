@@ -1,13 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE, COMPANY, META_PIXEL_ID, LEGAL_UPDATED } from "../lib/site";
+import { ENQUIRY_MONTHS, UNCONFIRMED_DAYS } from "../lib/retention-periods.mjs";
 
 /**
  * Written against what the code actually does, not a generic template:
  * every processor and field named below is one the site really touches.
  * When a data flow changes, this page changes with it — in particular
- * src/pages/api/lead.ts, src/lib/db.ts, src/lib/newsletter-store.mjs,
- * src/lib/mailerlite.mjs, src/lib/meta-capi.ts and src/layouts/Base.astro.
+ * src/pages/api/subscribe.ts, src/lib/newsletter-store.mjs,
+ * src/lib/mailerlite.mjs, src/scripts/site.js (what Accept loads) and BOOKING in
+ * src/lib/site.ts: a scheduling tool in place of WhatsApp has to be named here.
+ *
+ * The contact form went on 9 December 2026. Its enquiries stay in the database
+ * until deploy/nightly.sh deletes the last of them, two years on, and the section
+ * about them stays as long.
  *
  * Indexable and in sitemap-pages.xml. A published privacy policy is a trust
  * signal worth letting people find, and the footer links it from every page.
@@ -51,25 +57,43 @@ const updated = LEGAL_UPDATED;
         the faster route for anything about your data.
       </p>
 
-      {/* TODO(legal): an EU representative under Art. 27 is probably required — a standing lead
-          form and newsletter aimed largely at EU clients is not the "occasional" processing the
-          27(2) exemption needs. Name them here once appointed. See TODO.md. */}
+      {/* TODO(legal): an EU representative under Art. 27 is probably required — a standing
+          newsletter aimed largely at EU readers is not the "occasional" processing the 27(2)
+          exemption needs. Name them here once appointed. See TODO.md. */}
 
-      <h2>The contact form</h2>
+      <h2>When you contact us</h2>
       <p>
-        When you send the form on the contact page we receive your name, email address, the
-        service you selected and your message. Along with it the server records your IP address,
-        your browser's user-agent string and the page that referred you.
+        You can reach us by email, phone or WhatsApp. The "Book a call" buttons open a WhatsApp
+        chat. We receive what you send us, and the email address, phone number or WhatsApp profile
+        you send it from.
       </p>
       <p>
-        That record is written to a database on our own server and emailed to us. The email is a
-        notification; the database is the copy that lasts, so a bounce or a spam folder is never
-        the difference between you writing to us and us never knowing.
+        Emails are kept in our mailbox, which Hostinger hosts. WhatsApp belongs to Meta, which
+        handles your messages and account details under its own terms and privacy policy. The
+        buttons are ordinary links, so WhatsApp receives nothing from this site until you open one.
+        If you would rather not use WhatsApp, email works just as well.
       </p>
       <p>
-        <strong>Why:</strong> to answer you and to take steps you asked for before a possible
-        contract. The IP, user-agent and referrer are kept for security and abuse prevention,
-        which is our legitimate interest in keeping the form usable.
+        <strong>Why:</strong> to answer you, and to take steps you asked for before a possible
+        contract. For anything else you write to us about, it is our legitimate interest in
+        replying.
+      </p>
+
+      <h2>The old contact form</h2>
+      <p>
+        Until 9 December 2026 this site had a contact form. If you used it, we may still hold what
+        you sent: your name, email address, the service you selected and your message, together
+        with your IP address, your browser's user-agent string and the page that referred you. It
+        is in a database on our own server, with a copy in our mailbox.
+      </p>
+      <p>
+        If you had accepted advertising cookies, the enquiry was also reported to Meta's
+        Conversions API when you sent it. Your email address and name were hashed first. Your IP
+        address, your user-agent and Meta's own cookies were sent as they were.
+      </p>
+      <p>
+        <strong>Why:</strong> to follow up on what you asked us. The technical details were
+        recorded for security and abuse prevention, which is our legitimate interest.
       </p>
 
       <h2>The newsletter</h2>
@@ -80,18 +104,18 @@ const updated = LEGAL_UPDATED;
         becomes real when you click it.
       </p>
       <p>
-        Confirmed subscribers are also passed to <strong>MailerLite</strong>, which delivers the
-        emails on our behalf. Every email carries an unsubscribe link, and unsubscribing takes
-        effect immediately.
+        Your email address, the page you subscribed from and your IP address are also passed to{" "}
+        <strong>MailerLite</strong>, which delivers the emails on our behalf. That can happen
+        before you confirm, because MailerLite may be the one sending you the confirmation link.
+        Every email carries an unsubscribe link, and unsubscribing takes effect immediately.
       </p>
       <p><strong>Why:</strong> your consent, which you can withdraw at any time.</p>
 
       <h2>Analytics and advertising cookies</h2>
       <p>
-        Nothing optional runs until you choose. The banner you saw on your first visit sets
-        Google Consent Mode to denied by default, and the Meta Pixel's script is not even
-        downloaded until you accept — so rejecting is not a promise, it is the absence of a
-        request.
+        Nothing is loaded from Google or Meta until you press Accept in the cookie banner. If you
+        reject, or don't answer, your browser contacts neither of them, and no analytics or
+        advertising cookie is set.
       </p>
       <p>If you accept, two things are switched on:</p>
       <ul>
@@ -101,27 +125,21 @@ const updated = LEGAL_UPDATED;
         </li>
         <li>
           <strong>Meta Pixel</strong> (ID {META_PIXEL_ID}) — measuring and personalising
-          advertising.
+          advertising. It also tells Meta when you sign up for the newsletter or open one of our
+          email, phone or WhatsApp links.
         </li>
       </ul>
       <p>
-        With advertising consent given, a lead you submit is also sent to Meta's Conversions API
-        from our server. Your email address and name are hashed before they leave the server, so
-        Meta receives an irreversible fingerprint rather than the values themselves. Your IP
-        address and user-agent are sent as they are, together with Meta's own <code>_fbp</code>
-        and <code>_fbc</code> cookies where they exist. Without advertising consent, none of this
-        is sent.
-      </p>
-      <p>
-        <strong>Why:</strong> your consent. You can change it at any time with the
+        <strong>Why:</strong> your consent. You can change it at any time with the{" "}
         <strong>Cookie settings</strong> link in the footer of every page.
       </p>
 
       <h2>Spam protection and server logs</h2>
       <p>
-        Every form carries a hidden field that real people never fill in, and submissions are
-        rate-limited per IP address. Cloudflare Turnstile may also be used to tell people from
-        bots; where it is, Cloudflare receives your IP address and a token for that check alone.
+        The newsletter form carries a hidden field that real people never fill in, and sign-ups are
+        rate-limited per IP address. Pages with that form also load Cloudflare Turnstile, which
+        tells people from bots. Cloudflare receives your IP address and details about your browser
+        when such a page opens, and checks a token when you subscribe.
       </p>
       <p>
         The web server keeps standard access logs — IP address, timestamp, the URL requested, the
@@ -141,45 +159,59 @@ const updated = LEGAL_UPDATED;
 
       <h2>Who else processes your data</h2>
       <ul>
+        <li><strong>Hetzner</strong> — the server the site and its database run on. Germany.</li>
         <li>
-          <strong>Hetzner</strong> — the server the site and its database run on. Germany, so the
-          data itself never leaves the EU.
+          <strong>Hostinger</strong> — our mailbox, and the emails this site sends, such as
+          newsletter confirmations.
         </li>
-        <li><strong>Hostinger</strong> — outgoing email for form notifications and confirmations.</li>
         <li>
           <strong>MailerLite</strong> — newsletter delivery. Established in Lithuania, and its own
           sub-processors are in the EU.
         </li>
         <li><strong>Google</strong> — Analytics, only with consent. United States.</li>
         <li>
-          <strong>Meta</strong> — Pixel and Conversions API, only with consent. United States.
+          <strong>Meta</strong> — the Pixel, only with consent, and WhatsApp if you choose to write
+          to us there. United States.
         </li>
         <li><strong>Cloudflare</strong> — Turnstile bot checks. United States.</li>
       </ul>
       <p>
-        The processors that hold your data at rest — the server and the newsletter platform — are
-        in the EU, so the contact form and the subscriber list stay inside it. The analytics,
-        advertising and bot-check providers are in the United States, and those transfers rest on
-        the data processing terms each one publishes, which incorporate the European Commission's
-        Standard Contractual Clauses. Nothing reaches Google or Meta at all unless you accept the
-        optional cookies.
+        The server and the newsletter platform are in the EU, so our database and the subscriber
+        list are held inside it. The analytics, advertising and bot-check providers are in the
+        United States, and those transfers rest on the data processing terms each one publishes,
+        which incorporate the European Commission's Standard Contractual Clauses. This site sends
+        nothing to Google or Meta unless you accept the optional cookies.
       </p>
       <p>
-        The two that hold your data at rest each do so under a written agreement of the kind
-        Article 28 requires: Hetzner's accepted in their customer portal, MailerLite's concluded
-        as part of their Terms of Use. The US providers' processing terms, including the Standard
+        The three that store your data for us each do so under a written agreement of the kind
+        Article 28 requires: Hetzner's accepted in their customer portal, MailerLite's and
+        Hostinger's as part of their terms. The US providers' processing terms, including the Standard
         Contractual Clauses, apply through their own terms of service.
       </p>
 
       <h2>How long it is kept</h2>
       <ul>
         <li>
-          <strong>Contact form enquiries</strong> — 24 months after our last contact with you,
-          then deleted.
+          <strong>Messages you send us</strong> — 24 months after our last contact with you, then
+          deleted.
         </li>
         <li>
-          <strong>Newsletter subscribers</strong> — until you unsubscribe. Unconfirmed
-          subscriptions are discarded rather than kept.
+          <strong>Enquiries from the old contact form</strong> — deleted from our database{" "}
+          {ENQUIRY_MONTHS} months after you sent them. The copy in our mailbox is kept as long as
+          any other message.
+        </li>
+        <li>
+          <strong>Newsletter subscribers</strong> — until you unsubscribe. After that we keep the
+          address marked as unsubscribed, so it is not mailed again, unless you ask us to delete it.
+        </li>
+        <li>
+          <strong>Sign-ups that were never confirmed</strong> — deleted {UNCONFIRMED_DAYS} days
+          after the last confirmation email. MailerLite then erases its copy within another 30
+          days.
+        </li>
+        <li>
+          <strong>Database backups</strong> — kept on our own server for about a month, so what we
+          delete is gone from them by then too.
         </li>
         <li><strong>Server access logs</strong> — rolled over on a short cycle, not archived.</li>
         <li>

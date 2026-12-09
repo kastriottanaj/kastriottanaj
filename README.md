@@ -1,9 +1,10 @@
 # kastriottanaj.com
 
-Astro site for Kastriot Tanaj — SEO, digital marketing and AI automation.
+Kastriot Tanaj's personal site: a blog, a newsletter, the projects, and a button to book a
+call. Services, pricing and case studies are on marketingchains.com.
 
-Static HTML at build time, a handful of server routes for lead capture and the
-newsletter, deployed to a Hetzner Cloud box behind Caddy.
+Static HTML at build time, a handful of server routes for the newsletter, deployed to a
+Hetzner Cloud box behind Caddy.
 
 ```sh
 npm install
@@ -22,14 +23,15 @@ npm run check    # astro check — types and diagnostics
 | Host | Hetzner Cloud CAX11 (ARM64), Ubuntu 24.04 |
 | Fonts | Astro Fonts API — Archivo, self-hosted, preloaded |
 | Email | Hostinger SMTP (STARTTLS on port 587) |
-| Storage | SQLite via `node:sqlite` — leads and newsletter subscribers |
+| Storage | SQLite via `node:sqlite` — the newsletter subscribers |
 | Newsletter | Double opt-in, own SQLite list, optionally handed to MailerLite |
 | Spam | Honeypot + per-IP rate limit + optional Cloudflare Turnstile |
-| SEO | `@astrojs/sitemap`, `@astrojs/rss`, JSON-LD, `robots.txt`, `llms.txt` |
+| SEO | Sitemaps, `@astrojs/rss`, JSON-LD, `robots.txt`, `llms.txt` |
 
-No React, no Tailwind, no CSS framework. The only JavaScript shipped to the browser is
-`src/scripts/site.js` — mobile nav, scroll-spy, and form enhancement — and the page works
-without it.
+No React, no Tailwind, no CSS framework. The browser gets `src/scripts/site.js` — cookie
+consent, the mobile nav and the newsletter form — and a few short inline scripts, and every
+page works without them. Google Analytics and the Meta Pixel are fetched only once a visitor
+presses Accept, which is what `/privacy/` promises.
 
 ## Layout
 
@@ -37,33 +39,35 @@ without it.
 src/
   content/            Markdown — the parts you edit most
     blog/             Posts
-    bootcamps/        The paid courses — curriculum, tiers, FAQ
     newsletter/       Newsletter issues
-    services/         The four service pages
-    work/             Case studies
   content.config.ts   Collection schemas
   pages/
+    index.astro, projects.astro, about.astro, 404.astro
+    blog/             Index and posts
+    newsletter/       Landing page, archive, status pages, email artifacts
+    privacy.astro, terms.astro, imprint.astro
+    [...retired].astro  Redirects for the pages that moved to marketingchains.com
     api/              The server routes (prerender = false)
-      lead.ts         Contact form
       subscribe.ts    Newsletter signup
       newsletter/     confirm.ts, unsubscribe.ts
-    newsletter/       Landing page, archive, status pages, email artifacts
-    bootcamps/        Index and the sales page for each bootcamp
-    services/, work/, blog/
-    robots.txt.ts, llms.txt.ts, rss.xml.ts
+    robots.txt.ts, llms.txt.ts, llms-full.txt.ts, rss.xml.ts, sitemap-*.xml.ts
+  components/         Nav, footer, sign-up form, project row, cookie banner
   lib/
-    site.ts           Site-wide copy, nav, service allowlist
+    site.ts           Site-wide copy, nav, projects, the booking link, company details
+    retired.ts        Where each retired page redirects to
     sqlite.mjs        The one database connection
-    db.ts             Lead writes
     newsletter-store.mjs   Subscribers, and who has had which issue
+    newsletter-opt-in.mjs  Who sends the confirmation mail, this box or MailerLite
+    newsletter-email.mjs   Confirm, welcome and issue mails
     mailerlite.mjs    MailerLite API client — optional, off without a key
     mailer.mjs        SMTP transport and the shared email shell
-    email.ts          Lead notification
-    newsletter-email.mjs   Confirm, welcome and issue mails
+    retention.mjs     Deletes what /privacy/ says is not kept
+    retention-periods.mjs  How long that is
     request.ts        Client IP, JSON-vs-redirect responses
     turnstile.ts      Optional captcha verification
     rate-limit.ts     Per-IP fixed window
   layouts/Base.astro  Head, meta, JSON-LD, nav, footer
+  scripts/site.js     Everything the browser runs, bar a few inline lines
   styles/
     modernist.css     Design system, vendored — see note below
     site.css          Page composition
@@ -71,49 +75,28 @@ scripts/
   send-newsletter.mjs Sends one issue to the confirmed list (SMTP path)
   mailerlite-sync.mjs Hands the existing SQLite list to MailerLite, once
   mailerlite-check.mjs Proves the key works and prints the group ids
+  delete-expired.mjs  The deletion half of the nightly job
+  build-og-images.mjs Makes the share cards in public/og/
+  check-*.mjs         What CI checks in a build: sitemaps, share cards, the CSP
 deploy/
   Caddyfile           Static + reverse proxy + headers
   kastriottanaj.service
   setup-server.sh     One-time provisioning
   deploy.sh           Pull, build, restart, health-check, roll back on failure
-  backup-leads.sh     Nightly SQLite backup (leads and subscribers alike)
+  nightly.sh          Back up the database, then delete what is not kept
+  backup-leads.sh     The backup half of that
 ```
-
-## How a lead flows
-
-```
-Browser  ──POST /api/lead──▶  Caddy  ──▶  Node :4321
-                                             │
-                     honeypot → rate limit → Turnstile → validate
-                                             │
-                                     SQLite (always)
-                                             │
-                               Hostinger SMTP → inbox
-                                             │
-                              303 → /thanks/   (JS and no-JS alike)
-```
-
-Storage happens **before** the email. If SMTP is down the lead is still on disk, logged
-as `stored as #N but not emailed`.
-
-Both the enhanced and no-JS paths land on `/thanks/`, so conversion tracking has one URL
-to watch.
-
-**Enquiries do not go to MailerLite.** Someone asking about a project has consented to an
-answer, not to a newsletter, and a marketing list built out of a contact form is the kind
-of thing GDPR is about. If they should be on the list, the honest route is a checkbox on
-the form that says so — which does not exist yet.
 
 ## The newsletter
 
-People subscribe from `/newsletter/`, the foot of every post, and the homepage. Every
+People subscribe from the homepage, `/newsletter/` and the foot of every post. Every
 address goes through double opt-in, and every submission is written to SQLite on this box
 first — that table is the backup nobody else can switch off.
 
 Where the mail comes from depends on one environment variable. Without
-`MAILERLITE_API_KEY` the site does the whole job itself, from the same Hostinger mailbox
-the contact form uses. With it, MailerLite becomes the list of record: the address lands
-in the dashboard, MailerLite sends the opt-in mail, and automations run from there.
+`MAILERLITE_API_KEY` the site does the whole job itself, from the Hostinger mailbox. With
+it, MailerLite becomes the list of record: the address lands in the dashboard, MailerLite
+sends the opt-in mail, and automations run from there.
 
 ```
 Browser ──POST /api/subscribe──▶  honeypot → rate limit → Turnstile → validate
@@ -164,8 +147,8 @@ Steps 1–6 are in the MailerLite dashboard, 7–9 on the server.
    group". The site stops sending its own welcome mail as soon as the key is set, so this
    automation *is* the welcome from then on.
 6. **Add a "Signup source" custom field** (Subscribers → Fields, type text, key
-   `signup_source`). Signups carry the page they came from — `homepage`, `blog-footer`,
-   `bootcamp-seo-bootcamp` — which is what segments are built from later. It cannot be
+   `signup_source`). Signups carry the form they came from — `home-hero`, `newsletter-footer`,
+   `post-basic-seo-on-page` — which is what segments are built from later. It cannot be
    called `source`: MailerLite reserves that for its own "added via" attribute, which says
    `api` for every contact this site pushes and answers nothing useful. A missing field
    costs nothing either way — the push retries without it.
@@ -174,7 +157,7 @@ Steps 1–6 are in the MailerLite dashboard, 7–9 on the server.
    is the whole connection between the site and the account:
 
    ```sh
-   sudo nano /etc/kastriottanaj/env       # root-owned, chmod 600 — never in the repo
+   sudo nano /etc/kastriottanaj/env       # root:deploy, chmod 640 — never in the repo
    ```
    ```
    MAILERLITE_API_KEY=eyJ0…
@@ -298,66 +281,42 @@ console.log(listStats());
 "
 ```
 
-## Bootcamps
+## What is deleted, and when
 
-A bootcamp is one Markdown file in `src/content/bootcamps/`. It renders the whole sales
-page — curriculum, pricing tiers, fit lists, FAQ and the `Course` structured data — so the
-page is edited by editing frontmatter, not the template.
+`deploy/nightly.sh` runs at 03:40 every night from the deploy user's crontab, where
+`deploy.sh` puts it. It backs the database up, then deletes what `/privacy/` says is not
+kept:
 
-```md
----
-title: "SEO Bootcamp"
-headline: "The promise, above the fold."
-format: "Self-paced · 10 modules · lifetime access"
-workload: "PT14H"        # schema.org courseWorkload, ISO 8601
-outcomes: [...]          # also becomes schema.org `teaches`
-fit: [...]               # "this is for you if"
-notFit: [...]            # and who it is not for
-modules: [{ title, summary, lessons: [...] }]
-tiers: [{ name, price, summary, features: [...], checkout }]
----
+- newsletter sign-ups nobody confirmed, 30 days after the last confirmation mail
+- enquiries from the contact form the site had until 9 December 2026, 24 months after they
+  were sent
+
+Both periods are in `src/lib/retention-periods.mjs`, and the privacy page prints them from
+there. If the backup fails, nothing is deleted that night. Backups go in
+`/var/www/kastriottanaj/backups` and are kept for 30 days, on this box only.
+
+**`pending` does not mean unconfirmed.** People who confirm through MailerLite stay
+`pending` in SQLite, so MailerLite is asked about each old one, and anything short of a
+clear answer keeps the row. A sign-up that does go is erased in MailerLite as well.
+
+```sh
+ssh deploy@<ip> /var/www/kastriottanaj/current/deploy/nightly.sh --dry-run   # counts only
+ssh deploy@<ip> tail /var/www/kastriottanaj/data/nightly.log
 ```
 
-### Opening enrolment
+Every deploy also prints the last two lines of that log, so a job that has stopped shows up
+there.
 
-**`checkout` is the switch.** A tier with a payment URL is on sale; a tier without one is
-not, and the page says so honestly rather than pretending:
-
-| | tier has `checkout` | tier has no `checkout` |
-| --- | --- | --- |
-| Button | "Enrol — €297", links to the payment page | "Join the waitlist", links to the signup form |
-| `Offer.availability` | `InStock` | `PreOrder` |
-| Page copy | "One payment, lifetime access…" | "Enrolment is not open yet…" |
-
-So launching is one edit: paste the payment links into the tiers and deploy. There is no
-second flag to remember, which is the point — a page that claims `InStock` for something
-nobody can buy is how structured data gets ignored site-wide.
-
-Payments are set to go through **Paysera** (the first EMI licensed by the Central Bank of
-Kosovo, so the money lands in euros without a US intermediary). Each tier gets its own
-payment link, and the link is the only thing this repository needs to know about it —
-nothing here handles card data.
-
-Waitlist signups go through the existing newsletter double opt-in, tagged with the source
-`bootcamp-<slug>`, so it is visible later which page earned them.
-
-### Before selling anything
-
-- **Delivering the course is not built yet.** The sales page sells; where the lessons
-  actually live — a hosted platform, or a member area on this box — is still open.
-- **`testimonials` is deliberately empty.** Real quotes, from real people, with
-  permission, or none. Invented social proof undoes everything the rest of the page is
-  trying to earn.
-- **Check the guarantee is one you will honour.** It is stated in the FAQ and again above
-  the fold of the pricing section, and it is worded as a promise, not a hedge.
-- **Distance selling means a refund right.** Fourteen days is already the EU baseline for
-  digital goods bought at a distance; the copy commits to it plainly. Terms and a privacy
-  note should be linked from the checkout before the first sale.
+**Emails and WhatsApp messages are deleted by hand.** The privacy page gives those 24 months
+after the last contact, and nothing here can reach them.
 
 ## Content
 
 Everything routine is Markdown in `src/content/`. Adding a post means adding a file — the
 blog index, homepage list, sitemap and RSS feed all pick it up.
+
+The projects are `PROJECTS` in `src/lib/site.ts`: the homepage, `/projects/`, the footer and
+`llms.txt` all read it. Every "Book a call" button reads `BOOKING`, in the same file.
 
 ```md
 ---
@@ -432,8 +391,8 @@ to.
 **`CF-Connecting-IP` is stripped** in the Caddyfile and no longer read by `clientIp()`. It
 is not an `X-Forwarded-*` header, so Caddy hands it over verbatim, and this domain resolves
 straight to the box. Until 2026-09-04 it was read *first*, which meant anyone could choose
-their own identity for the per-IP rate limit on `/api/lead` and `/api/subscribe`, and choose
-the IP recorded with every lead, every subscriber, and every MailerLite opt-in.
+their own identity for the per-IP rate limit, and choose the IP recorded with every
+subscriber and every MailerLite opt-in.
 
 Adopting Cloudflare later means changing three things **together**:
 
@@ -503,24 +462,14 @@ keep its mailbox password only in `/etc/kastriottanaj/env`, never in this reposi
 
 ## Before launch
 
-1. **Fill in the case studies.** `src/content/work/*.md` are structured but their bodies
-   are `TODO` comments. Real numbers only — the placeholders say so deliberately.
-2. **Review the blog drafts.** The three posts in `src/content/blog/` are written to be
+1. **Review the blog drafts.** The three posts in `src/content/blog/` are written to be
    publishable but they are a starting draft, not your words yet.
-3. **Add the CV.** `/assets/kastriot-tanaj-cv.pdf` is linked from the contact panel and
-   does not exist yet.
-4. **Swap the case-study placeholders for real screenshots.** Each is a `.thumb` figure —
-   replacing the `<figcaption>` with an `<img>` makes the hatch pattern get out of the way
-   automatically.
-5. **Set the Hostinger mailbox password**, then send one real test enquiry end to end.
-6. **Add SPF and DKIM for the sending domain**, then subscribe yourself and walk the whole
+2. **Set the Hostinger mailbox password.**
+3. **Add SPF and DKIM for the sending domain**, then subscribe yourself and walk the whole
    newsletter loop once — confirm, receive, unsubscribe. If MailerLite is doing the
    sending, walk it again after connecting it: its confirmation mail, its automation, and
    the unsubscribe link in a real campaign.
-7. **Submit the sitemap** in Search Console: `https://kastriottanaj.com/sitemap-index.xml`.
-8. **Decide how the bootcamp is delivered**, then paste the Paysera links into
-   `src/content/bootcamps/seo-bootcamp.md`. Until then the page runs as a waitlist, which
-   is a fine way to find out whether anyone wants it.
+4. **Submit the sitemap** in Search Console: `https://kastriottanaj.com/sitemap-index.xml`.
 
 ## Design system
 

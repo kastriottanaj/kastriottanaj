@@ -1,7 +1,7 @@
 /* Kastriot Tanaj — site behaviour.
-   Mobile nav, homepage scroll-spy, newsletter form enhancement,
-   cookie consent controls, and the Meta Pixel conversion events. Everything
-   here is optional — the site is fully usable with this file blocked. */
+   Cookie consent and the analytics behind it, the mobile nav, the newsletter
+   form, and the Meta Pixel conversion events. Everything here is optional — the
+   site is fully usable with this file blocked. */
 (() => {
   "use strict";
 
@@ -16,7 +16,49 @@
     else window.fbq("track", event, params);
   };
 
-  /* ── Cookie consent / Google Consent Mode v2 ──────────────────────────── */
+  /* ── Google Analytics ──────────────────────────────────────────────────── */
+  /* Not a byte is requested from Google until the visitor accepts, which is what
+     /privacy/ promises. Rejecting later stops it on the page they are on, and the
+     next page never loads it. */
+  const GA_ID = "G-9Q01WMYX5J";
+
+  const setAnalytics = (granted) => {
+    // gtag.js looks at this flag before every hit, so a visitor who changes their
+    // mind is not even sent off with a last one.
+    window[`ga-disable-${GA_ID}`] = !granted;
+
+    const value = granted ? "granted" : "denied";
+    const consent = {
+      ad_storage: value,
+      ad_user_data: value,
+      ad_personalization: value,
+      analytics_storage: value,
+      functionality_storage: value,
+      personalization_storage: value,
+    };
+
+    if (typeof window.gtag === "function") {
+      window.gtag("consent", "update", consent);
+      return;
+    }
+    if (!granted) return;
+
+    window.dataLayer = window.dataLayer || [];
+    // gtag.js wants the arguments object itself, so no arrow function here.
+    window.gtag = function gtag() {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag("consent", "default", { ...consent, security_storage: "granted" });
+    window.gtag("js", new Date());
+    window.gtag("config", GA_ID);
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    document.head.append(script);
+  };
+
+  /* ── Cookie consent ────────────────────────────────────────────────────── */
   const consentPanel = document.querySelector("[data-cookie-consent]");
   const consentSettings = document.querySelector("[data-cookie-settings]");
 
@@ -39,17 +81,7 @@
     };
 
     const updateConsent = (granted) => {
-      const value = granted ? "granted" : "denied";
-      if (typeof window.gtag === "function") {
-        window.gtag("consent", "update", {
-          ad_storage: value,
-          ad_user_data: value,
-          ad_personalization: value,
-          analytics_storage: value,
-          functionality_storage: value,
-          personalization_storage: value,
-        });
-      }
+      setAnalytics(granted);
 
       /* Accepting is what fetches fbevents.js in the first place — until then
          only the queueing stub exists (MetaPixel.astro). The loader guards
@@ -81,7 +113,10 @@
       acceptButton?.focus();
     });
 
-    if (!readChoice()) consentPanel.hidden = false;
+    /* The pixel's stub reads this choice for itself (MetaPixel.astro). */
+    const choice = readChoice();
+    if (choice === "accepted") setAnalytics(true);
+    if (!choice) consentPanel.hidden = false;
   }
 
   /* ── Mobile navigation ─────────────────────────────────────────────────── */
@@ -116,52 +151,6 @@
     });
   }
 
-  /* ── Mark the section currently in view ────────────────────────────────── */
-  /* Only same-page anchors take part. Real page links (/blog/, /about/) are
-     marked server-side with aria-current="page" in Nav.astro. */
-  const anchorLinks = Array.from(document.querySelectorAll('.nav__links a[href*="#"]')).filter(
-    (link) => {
-      const href = link.getAttribute("href") || "";
-      const [path] = href.split("#");
-      return path === "" || path === "/" ? location.pathname === "/" || path === "" : false;
-    }
-  );
-
-  const sections = anchorLinks
-    .map((link) => {
-      const id = (link.getAttribute("href") || "").split("#")[1];
-      return id ? document.getElementById(id) : null;
-    })
-    .filter(Boolean);
-
-  if (sections.length && "IntersectionObserver" in window) {
-    const seen = new Map();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => seen.set(entry.target.id, entry.intersectionRatio));
-
-        let bestId = null;
-        let bestRatio = 0;
-        seen.forEach((ratio, id) => {
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        });
-
-        anchorLinks.forEach((link) => {
-          const id = (link.getAttribute("href") || "").split("#")[1];
-          if (bestId !== null && id === bestId) link.setAttribute("aria-current", "true");
-          else if (link.getAttribute("aria-current") === "true") link.removeAttribute("aria-current");
-        });
-      },
-      { rootMargin: "-76px 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-  }
-
   /* ── Newsletter subscribe ──────────────────────────────────────────────── */
   /* The same form can appear more than once on a page (footer of a post, plus
      the block on /newsletter/), so everything here is per-form. */
@@ -173,6 +162,24 @@
     link: "That link has expired. Drop your email in again and I'll send a fresh one.",
     server: "Something broke on my side. Try again in a minute.",
   };
+
+  /* Turnstile earns its token in the background, and unless it wants a click it
+     does so out of sight, so a quick visitor can reach the button first. Wait for
+     it rather than post a form the server is bound to refuse. The wait is over
+     when the token is in, when the script turns out to be blocked, or after 30
+     seconds: from there the server's answer is the right one to show. */
+  const spamCheck = (form) =>
+    new Promise((resolve) => {
+      if (!form.querySelector(".cf-turnstile")) return resolve();
+      const deadline = Date.now() + 30_000;
+      const look = () => {
+        const token = form.elements["cf-turnstile-response"]?.value;
+        const blocked = document.readyState === "complete" && !window.turnstile;
+        if (token || blocked || Date.now() > deadline) resolve();
+        else setTimeout(look, 150);
+      };
+      look();
+    });
 
   const newsletterForms = document.querySelectorAll("[data-newsletter-form]");
 
@@ -235,6 +242,7 @@
       button.textContent = "Sending…";
 
       try {
+        await spamCheck(form);
         const response = await fetch(form.action, {
           method: "POST",
           headers: { Accept: "application/json" },
@@ -260,6 +268,9 @@
       } catch (error) {
         button.disabled = false;
         button.textContent = label;
+        // A token is good for one try, so the next one needs a new one.
+        const widget = form.querySelector(".cf-turnstile");
+        if (widget) window.turnstile?.reset(widget);
 
         const code = error.code;
         if (code === "email") {

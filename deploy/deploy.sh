@@ -103,7 +103,7 @@ if ! systemctl is-active --quiet "$SERVICE"; then
 fi
 
 log "Health check"
-CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:4321/api/lead \
+CODE="$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:4321/api/subscribe \
   -H 'Accept: application/json' -H 'Origin: http://127.0.0.1:4321' || true)"
 # 400 is the healthy answer to an empty POST — it means the route is alive and validating.
 if [[ "$CODE" == "400" || "$CODE" == "429" ]]; then
@@ -111,6 +111,53 @@ if [[ "$CODE" == "400" || "$CODE" == "429" ]]; then
 else
   echo "!! unexpected API response: HTTP ${CODE}"
   rollback
+fi
+
+log "Nightly job"
+# deploy/nightly.sh backs the database up, then deletes what /privacy/ says is
+# not kept. It goes in this user's own crontab because the sudoers rule stops at
+# the service, so /etc/cron.d is out of reach.
+#
+# The release is live and healthy by now, so nothing here rolls it back. A
+# failure is printed instead, and so is the end of the log: this is the one place
+# anybody would notice that the job had stopped running.
+NIGHTLY_LOG="${APP_ROOT%/current}/data/nightly.log"
+NIGHTLY_LINE="40 3 * * * ${APP_ROOT}/deploy/nightly.sh >> ${NIGHTLY_LOG} 2>&1"
+
+schedule_nightly() {
+  local current
+  # `crontab -l` also fails when there is no crontab yet. Any other failure stops
+  # here: carrying on from an empty read would erase whatever else is in it.
+  if ! current="$(crontab -l 2>&1)"; then
+    if [[ "$current" != *"no crontab for"* ]]; then
+      echo "  crontab -l: ${current}"
+      return 1
+    fi
+    current=""
+  fi
+
+  if grep -qxF "$NIGHTLY_LINE" <<<"$current"; then return 0; fi
+
+  # Replace an earlier version of the line, and keep everybody else's.
+  {
+    if [[ -n "$current" ]]; then grep -vF "/deploy/nightly.sh" <<<"$current" || true; fi
+    echo "$NIGHTLY_LINE"
+  } | crontab -
+}
+
+if schedule_nightly; then
+  echo "  scheduled: ${NIGHTLY_LINE%% >>*}"
+else
+  echo "!! could not schedule deploy/nightly.sh — no backup and no clean-up until this is fixed."
+  echo "   Add this line with 'crontab -e' as this user:"
+  echo "     ${NIGHTLY_LINE}"
+fi
+
+if [[ -r "$NIGHTLY_LOG" ]]; then
+  echo "  last run:"
+  tail -n 2 "$NIGHTLY_LOG" | sed 's/^/    /' || true
+else
+  echo "  it has not run yet"
 fi
 
 log "Caddy config"

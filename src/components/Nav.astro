@@ -5,7 +5,6 @@ const { pathname } = Astro.url;
 
 /** A nav entry is current when its path prefix matches — /blog/ covers /blog/a-post/. */
 function isCurrent(href: string) {
-  if (!href.startsWith("/") || href.startsWith("/#")) return false; // external, or a homepage anchor (scroll-spy)
   return pathname === href || (href !== "/" && pathname.startsWith(href));
 }
 

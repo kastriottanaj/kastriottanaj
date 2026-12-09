@@ -57,7 +57,7 @@ export const SERVICES_HREF = `${VENTURES.company.href}/services`;
 
 /** The date shown on /privacy/ and /terms/, and repeated in llms-full.txt.
     Bump it whenever either page's substance changes. */
-export const LEGAL_UPDATED = "23 September 2026";
+export const LEGAL_UPDATED = "10 December 2026";
 
 /** Social profiles, in the order they're shown everywhere. The nav, the footer,
     /about/ and every schema.org `sameAs` read this one list, so a new channel
@@ -93,8 +93,7 @@ export const SOCIALS = [
 /** The profile URLs alone — what schema.org's `sameAs` wants. */
 export const SOCIAL_URLS = SOCIALS.map((s) => s.href);
 
-/** Meta Pixel / Conversions API dataset. A public identifier: it ships in the
-    HTML, and the Conversions API posts server events against the same ID. */
+/** The Meta Pixel. A public identifier: it ships in the HTML. */
 export const META_PIXEL_ID = "1616830733405682";
 
 /** The Skool community. Every link to it opens its Skool page in a new tab,
@@ -108,6 +107,7 @@ export const COMMUNITY = {
 /** Where every "Book a call" button goes: the nav, the homepage hero, the
     footer, /about/ and the 404. WhatsApp for now. When a scheduling page exists
     (Calendly, Cal.com…), change `href` and `via` here and every button follows.
+    Then name the tool in /privacy/, which says these buttons open WhatsApp.
     `via` finishes the buttons' accessible name, "Book a call on WhatsApp". */
 export const BOOKING = {
   label: "Book a call",
@@ -115,54 +115,99 @@ export const BOOKING = {
   via: "WhatsApp",
 } as const;
 
-/** What I'm building, in the order the homepage and /about/ show it. The first
-    entry is the featured one: it gets the wide card. Images live in
-    public/assets/projects/, all at the same 1.9:1 so no card crops its picture:
-    the two company cards are their own sites' share images, copied here because
-    the CSP only allows images from this origin, and the community card is the
-    Skool preview padded to that ratio with its own near-black edge. */
-export const PROJECTS = [
+export interface Project {
+  /** Its anchor on /projects/, e.g. /projects/#visifluent. */
+  id: string;
+  name: string;
+  href: string;
+  /** The label of the button that goes there. */
+  cta: string;
+  role: string;
+  tagline?: string;
+  summary: string;
+  /** What is in it, for /projects/. Each is something the project's own site
+      says too, so when that changes, change it here. */
+  points: readonly string[];
+  /** Where else to go from /projects/, after the main button. */
+  links: readonly { label: string; href: string }[];
+  image: string;
+  imageWidth: number;
+  imageHeight: number;
+  imageAlt: string;
+}
+
+/** What I'm building, in the order /projects/ and /about/ show it. The first
+    entry is the one the homepage features. Images live in public/assets/projects/,
+    all at the same 1.9:1: the two company pictures are their own sites' share
+    images, copied here because the CSP only allows images from this origin, and
+    the community's is the Skool preview padded to that ratio with its own
+    near-black edge. */
+export const PROJECTS: readonly Project[] = [
   {
+    id: "visifluent",
     name: VENTURES.visifluent.name,
     href: VENTURES.visifluent.href,
-    domain: VENTURES.visifluent.domain,
+    cta: "Visit Visifluent",
     role: "Founder & lead developer",
     tagline: "Google rankings and 5 AI engines, tracked together.",
     summary:
       "An all-in-one SEO and AI visibility platform built to audit websites, track daily Google rankings, and monitor brand mentions across ChatGPT, Perplexity, Claude, and Gemini.",
-    image: "/assets/projects/visifluent.webp",
-    imageWidth: 960,
-    imageHeight: 504,
+    points: [
+      "Site audits that end in a ranked list of fixes",
+      "Google positions by country, city and device",
+      "Whether ChatGPT, Perplexity, Claude, Gemini and Google AI Mode name you or cite you",
+      "An assistant that reads your data and tells you what to do next",
+    ],
+    links: [{ label: "Pricing", href: `${VENTURES.visifluent.href}/pricing` }],
+    image: "/assets/projects/visifluent-card.webp",
+    imageWidth: 1200,
+    imageHeight: 630,
     imageAlt: "Visifluent: audit, track and grow your search traffic",
   },
   {
+    id: "marketing-chains",
     name: COMPANY.legalName,
     href: VENTURES.company.href,
-    domain: "marketingchains.com",
+    cta: "Visit Marketing Chains",
     role: "Founder & managing member",
-    tagline: undefined,
     summary:
       "My company: SEO services, website design and AI search visibility for businesses. Pricing and case studies are on its site.",
+    points: [
+      "You work with me directly",
+      "Scope, price and timeline agreed in writing before any work starts",
+      "An answer within two business days",
+    ],
+    links: [
+      { label: "Services", href: SERVICES_HREF },
+      { label: "Pricing", href: `${VENTURES.company.href}/pricing` },
+      { label: "Case studies", href: `${VENTURES.company.href}/case-studies` },
+    ],
     image: "/assets/projects/marketing-chains.webp",
     imageWidth: 960,
     imageHeight: 504,
     imageAlt: "Marketing Chains LLC: SEO, websites and AI search visibility",
   },
   {
+    id: "community",
     name: COMMUNITY.name,
     href: COMMUNITY.href,
-    domain: "skool.com",
+    cta: "See it on Skool",
     role: "Community on Skool",
-    tagline: undefined,
     summary:
       "A practical community for marketers, freelancers and business owners learning SEO, WordPress and AI automation, with SEO at the center.",
+    points: [
+      "SEO and WordPress courses, with templates and checklists",
+      "A live group Q&A every month",
+      "Workshops and group website reviews on the higher tiers",
+    ],
+    links: [{ label: "What each tier includes", href: `${VENTURES.company.href}/training` }],
     image: "/assets/projects/skool-community.webp",
     imageWidth: 580,
     imageHeight: 305,
     imageAlt:
       "The community on Skool: a classroom of SEO, WordPress and automation modules beside the latest member discussions.",
   },
-] as const;
+];
 
 export interface NavItem {
   href: string;
@@ -173,17 +218,7 @@ export interface NavItem {
 
 export const NAV: readonly NavItem[] = [
   { href: "/blog/", label: "Blog" },
-  { href: "/#projects", label: "Projects" },
+  { href: "/projects/", label: "Projects" },
   { href: "/about/", label: "About" },
   { href: SERVICES_HREF, label: "Services", external: true },
 ];
-
-/** The contact form is gone from the site, but /api/lead still validates
-    against this list, so it stays until that endpoint is retired. */
-export const SERVICE_OPTIONS = [
-  "SEO",
-  "Digital Marketing",
-  "AI Automation",
-  "Web Development",
-  "Not sure yet",
-] as const;

@@ -90,12 +90,24 @@ const post = (path, body) => request("POST", path, body);
 
 /**
  * What MailerLite currently holds for an address — `found: false` when it holds
- * nothing. A read before a write, for the one case that needs it: someone
- * submitting the form again months later, whose contact over there may already
- * be `active`.
+ * nothing. Read before a write: someone submitting the form again months later
+ * may already be `active` over there, and the nightly clean-up must not delete
+ * anyone who is.
+ *
+ * `optedInAt` is when they confirmed. `changedAt` is the newest date on the
+ * contact, so a sign-up through another form counts as recent. Both are
+ * MailerLite's own "yyyy-MM-dd HH:mm:ss", which sorts as text.
+ *
+ * @typedef {object} MailerliteContact
+ * @property {boolean} found
+ * @property {string | null} status
+ * @property {string | null} error
+ * @property {string | null} [id]
+ * @property {string | null} [optedInAt]
+ * @property {string | null} [changedAt]
  *
  * @param {string} email
- * @returns {Promise<{ found: boolean, status: string | null, error: string | null }>}
+ * @returns {Promise<MailerliteContact>}
  */
 export async function findSubscriber(email) {
   if (!mailerliteConfigured()) return { found: false, status: null, error: "not_configured" };
@@ -114,7 +126,37 @@ export async function findSubscriber(email) {
     return { found: false, status: null, error: `http_${result.status}` };
   }
 
-  return { found: true, status: result.payload?.data?.status ?? null, error: null };
+  const contact = result.payload?.data ?? {};
+  const dates = [contact.subscribed_at, contact.created_at, contact.updated_at];
+  return {
+    found: true,
+    status: contact.status ?? null,
+    error: null,
+    id: contact.id ? String(contact.id) : null,
+    optedInAt: contact.opted_in_at ?? null,
+    changedAt: dates.filter(Boolean).sort().at(-1) ?? null,
+  };
+}
+
+/**
+ * Erases a contact for good. "Forget", not DELETE: deleting only takes a contact
+ * off the list and keeps their information, while forgetting has MailerLite
+ * erase it within 30 days.
+ *
+ * @param {string} id MailerLite's own id, from findSubscriber().
+ * @returns {Promise<boolean>}
+ */
+export async function forgetSubscriber(id) {
+  if (!mailerliteConfigured()) return false;
+
+  try {
+    const { status } = await request("POST", `/subscribers/${encodeURIComponent(id)}/forget`);
+    if (status === 200) return true;
+    console.error(`[mailerlite] forget returned ${status}`);
+  } catch (error) {
+    console.error("[mailerlite] forget failed:", error);
+  }
+  return false;
 }
 
 /**

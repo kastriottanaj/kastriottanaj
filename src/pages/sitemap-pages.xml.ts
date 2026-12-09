@@ -16,6 +16,7 @@ export function GET() {
         publicationDate: "2026-08-24",
       },
     },
+    { path: "/projects/" },
     { path: "/about/" },
     { path: "/privacy/" },
     { path: "/terms/" },

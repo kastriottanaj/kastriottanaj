@@ -70,7 +70,7 @@ body { -webkit-font-smoothing: antialiased; text-wrap: pretty; }
 }
 .skip-link:focus { left: 0; }
 
-section[id], main[id], #top { scroll-margin-top: 76px; }
+section[id], main[id] { scroll-margin-top: 76px; }
 
 /* ── Layout ──────────────────────────────────────────────────────────────── */
 .wrap {
@@ -119,7 +119,6 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 .nav .nav__mobile-cta { display: none; }
 .nav__links { display: flex; align-items: center; gap: 24px; list-style: none; margin: 0; padding: 0; }
 .nav__links a { font-weight: 600; }
-.nav__links a[aria-current="true"] { color: var(--color-accent); }
 
 .nav__toggle {
   display: none;
@@ -152,37 +151,67 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 .nav__external { display: inline-flex; align-items: center; gap: 3px; }
 .nav__arrow { width: 14px; height: 14px; stroke-width: 2.25; }
 
-/* ── Hero ────────────────────────────────────────────────────────────────── */
-.hero {
-  padding: 35px 0 32px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 48px;
-  align-items: center;
+/* ── Ink bands ───────────────────────────────────────────────────────────── */
+/* The homepage opens and closes on ink: the hero, and the sign-up at its foot.
+   Whatever sits on one takes its colours from here. */
+.on-dark { background: var(--color-text); color: var(--color-bg); }
+/* The brand red is under 3:1 against the ink, so focus rings go light there. */
+.on-dark :focus-visible { outline-color: var(--color-bg); }
+.on-dark .input { background: var(--color-bg); border-color: var(--color-bg); }
+.on-dark .input:focus-visible { outline-offset: 3px; }
+.on-dark .newsletter__label,
+.on-dark .newsletter__lede,
+.on-dark .newsletter__note { color: color-mix(in srgb, var(--color-bg) 76%, transparent); }
+.on-dark .field__error { color: var(--color-accent-400); }
+.on-dark .newsletter__status:not(.newsletter__status--error) {
+  background: var(--color-bg);
+  color: var(--color-text);
 }
-.hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
-/* Scoped to the homepage hero: the newsletter pages reuse .hero__actions and
-   .hero__meta under .page-head, where the roomier margins still belong. */
-.hero .hero__actions { margin-top: 14px; }
-.hero .hero__meta { margin-top: 14px; }
-.hero__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 20px 0 0;
-  font-size: 13px;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-}
-.hero__figure { width: 100%; border: var(--rule) solid var(--color-divider); }
-.hero__figure img { width: 100%; height: auto; }
 
-/* The intro clip is shot 16:9, so it fills the hero column at its native ratio. */
+/* ── Home ────────────────────────────────────────────────────────────────── */
+/* One promise and one form, beside the person making it. */
+.home-hero { padding: 68px 0 80px; }
+.home-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+}
+.home-hero__hello {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--color-bg) 80%, transparent);
+}
+.home-hero__title {
+  margin: 14px 0 0;
+  font-size: clamp(37px, 4.5vw, 56px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+/* accent-500, not the brand red: that one is too dark to read on the ink. */
+.home-hero__accent { color: var(--color-accent-500); }
+.home-hero__lede {
+  max-width: 48ch;
+  margin: 20px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--color-bg) 84%, transparent);
+}
+.home-hero .newsletter { margin-top: 28px; }
+.home-hero__talk { margin: 22px 0 0; font-size: 15px; }
+.home-hero__talk a { color: inherit; font-weight: 600; }
+.home-hero__talk a:hover { color: var(--color-accent-400); }
+
+/* The intro clip, shot 16:9 and shown whole, on the system's hard shadow. */
+.home-hero__figure { margin-right: 14px; box-shadow: 14px 14px 0 var(--color-accent); }
 .hero__figure--video {
   position: relative;
-  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--color-divider);
+  background: var(--color-neutral-900);
 }
 .hero__video {
   display: block;
@@ -216,59 +245,43 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
   }
 }
 
-/* ── Home ────────────────────────────────────────────────────────────────── */
-/* A personal page: a hero that says who this is, then three numbered bands —
-   what I'm building, what I've written, the newsletter. Composed on --measure
-   and --gutter like every other page, so the nav, the bands and the footer
-   share one left edge. */
-.home-hero {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 56px;
-  padding: 56px 0 64px;
-}
-.home-hero__hello {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.home-hero__role {
-  margin: 2px 0 0;
-  font-size: 14px;
+/* The actions and the line of small print on the newsletter's status pages. */
+.hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+.hero__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  font-size: 13px;
   color: color-mix(in srgb, var(--color-text) 65%, transparent);
 }
-.home-hero__title {
-  margin: 22px 0 0;
-  font-size: clamp(38px, 5.2vw, 64px);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-/* The second sentence in the accent: the brand red clears 4.5:1 on the
-   ground, and at display size it only needs 3:1. */
-.home-hero__accent { color: var(--color-accent); }
-.home-hero__lede {
-  max-width: 52ch;
-  margin: 22px 0 0;
-  font-size: 16.5px;
-  line-height: 1.65;
-  color: color-mix(in srgb, var(--color-text) 78%, transparent);
-}
-.home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 26px;
-  margin-top: 28px;
-}
-.home-hero .hero__meta { margin-top: 26px; }
-/* The clip sits on the system's hard offset shadow, at hero scale. */
-.home-hero__figure {
-  box-shadow: 14px 14px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
-}
 
-/* The plain link beside a button, and at the head of a band. */
+/* The letter: who is writing, then what they have to say. */
+.home-letter {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 620px);
+  gap: 64px;
+  padding: 76px 0;
+}
+.home-letter__who img { width: 160px; height: 160px; }
+.home-letter__who p {
+  margin: 14px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.home-letter__who strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  color: var(--color-text);
+}
+.home-letter__text p { margin: 0 0 16px; font-size: 17px; line-height: 1.7; }
+.home-letter__text p a { color: var(--color-accent-700); }
+.home-letter__text .home-section__title { margin-bottom: 18px; }
+.home-letter__text .home-link { margin-top: 6px; }
+
+/* A plain link with an arrow: at the head of a section, or beside a button. */
 .home-link {
   display: inline-flex;
   align-items: center;
@@ -286,31 +299,17 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 .home-link .icon { transition: transform 0.15s ease; }
 .home-link:hover .icon { transform: translateX(2px); }
 
-/* A band: the number hangs in its own column, the content runs beside it. */
 .home-section {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 32px;
-  padding: 56px 0;
+  padding: 64px 0;
   border-top: var(--rule) solid var(--color-divider);
 }
-.home-section__num {
-  margin: 10px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-}
-.home-section__num span { color: var(--color-accent-700); }
-.home-section__head { margin-bottom: 28px; }
-.home-section__head--row {
+.home-section__head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px 32px;
+  gap: 12px 32px;
+  margin-bottom: 32px;
 }
 .home-section__title {
   margin: 0;
@@ -319,22 +318,25 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
-.home-section__lede {
-  max-width: 60ch;
-  margin: 10px 0 0;
-  font-size: 15px;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--color-text) 70%, transparent);
-}
 
-/* The newsletter band brings its own rule and padding from NewsletterForm;
-   inside a band the band supplies both. */
-.home-section--newsletter .newsletter { border-top: 0; padding: 0; }
-.home-section--newsletter .newsletter__title {
+/* The last word is the same form again, with its intro beside it. */
+.home-signup { padding: 68px 0 72px; }
+.home-signup .newsletter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 64px;
+  padding: 0;
+  border-top: 0;
+}
+.home-signup .newsletter__intro { grid-row: 1 / span 4; margin: 0; }
+.home-signup .newsletter > :not(.newsletter__intro) { grid-column: 2; }
+.home-signup .newsletter__title {
   font-size: clamp(28px, 3.2vw, 38px);
   line-height: 1.08;
   letter-spacing: -0.025em;
+  margin-bottom: 12px;
 }
+.home-signup .newsletter__lede { max-width: 46ch; font-size: 15.5px; }
 
 /* A card whose heading link is the whole card's link: the link's ::after is
    stretched over the card, and the card draws the focus ring and the hover. */
@@ -344,113 +346,87 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
   inset: 0;
 }
 .card-link:focus-visible { outline: none; }
-.project:has(.card-link:focus-visible),
 .entry:has(.card-link:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
 /* ── Projects ────────────────────────────────────────────────────────────── */
-/* The grid is the size container: the featured card spans it, so the grid's
-   width is that card's width, and the card turns sideways once it is wide. */
-.projects {
+/* One project (ProjectRow.astro). It is its own size container: stacked when
+   narrow, and everything moves beside the picture once there is room. */
+.project {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-rows: auto auto auto 1fr;
+  column-gap: 56px;
+  scroll-margin-top: 76px;
 }
-.project {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  border: var(--rule) solid var(--color-divider);
-  background: var(--color-bg);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
+.project > * { grid-column: 1 / -1; }
 .project > img {
   width: 100%;
   height: auto;
-  aspect-ratio: 960 / 504;
-  object-fit: cover;
-  border-bottom: var(--rule) solid var(--color-divider);
+  border: var(--rule) solid var(--color-divider);
 }
-.project > header { padding: 20px 22px 0; }
+.project > header { margin-top: 24px; }
 .project__name {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
-.project__name a { color: inherit; text-decoration: none; }
 .project__role {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-text) 65%, transparent);
 }
-.project__copy { padding: 12px 22px 0; }
+.project__copy { margin-top: 18px; }
 .project__tagline {
   margin: 0 0 8px;
   font-family: var(--font-heading);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   line-height: 1.35;
 }
 .project__summary {
+  max-width: 60ch;
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
 }
+.project__points {
+  max-width: 60ch;
+  margin: 18px 0 0;
+  padding-left: 1.15em;
+  list-style: square;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.project__points li + li { margin-top: 7px; }
+.project__points li::marker { color: var(--color-accent); }
 .project__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
-  padding: 18px 22px 20px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-accent-700);
-}
-.project:has(.card-link:hover) {
-  border-color: var(--color-text);
-  box-shadow: 6px 6px 0 color-mix(in srgb, var(--color-text) 12%, transparent);
-  transform: translate(-2px, -2px);
-}
-.project:has(.card-link:hover) .project__name a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  gap: 14px 24px;
+  margin-top: 24px;
 }
 
-.project--featured { grid-column: 1 / -1; }
+@container (min-width: 760px) {
+  .project > img { grid-column: 1; grid-row: 1 / -1; }
+  .project > :not(img) { grid-column: 2; }
+  .project > header { margin-top: 0; }
+}
 
-@container (min-width: 820px) {
-  .project--featured { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  /* contain: size takes the picture's own height out of the row sizing, so the
-     text decides how tall the card is and the picture fills it. The picture is
-     a share card with words on it, so it is never cropped: it is contained, and
-     the bands that leaves are painted the card's own backdrop colour. */
-  .project--featured > img {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    height: 100%;
-    min-height: 280px;
-    aspect-ratio: auto;
-    contain: size;
-    object-fit: contain;
-    background: #131110;
-    border-bottom: 0;
-    border-right: var(--rule) solid var(--color-divider);
-  }
-  .project--featured > header,
-  .project--featured > .project__copy,
-  .project--featured > .project__foot { grid-column: 2; }
-  .project--featured > header { padding: 32px 32px 0; }
-  .project--featured .project__name { font-size: 28px; }
-  .project--featured > .project__copy { padding: 16px 32px 0; }
-  .project--featured .project__tagline { font-size: 19px; }
-  .project--featured > .project__foot { padding: 24px 32px 30px; }
+/* /projects/: the same rows, one under the other. */
+.project-list { padding-bottom: 24px; }
+.project-list > .project {
+  padding: 56px 0;
+  border-top: var(--rule) solid var(--color-divider);
 }
 
 /* ── Writing ─────────────────────────────────────────────────────────────── */
@@ -542,9 +518,9 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 /* ── Newsletter ──────────────────────────────────────────────────────────
-   Built out of the system's .input / .btn / .field parts, so the form reads as
-   the same site rather than a widget bolted on. One row on desktop, stacked
-   below it. */
+   Built out of the system's .input and .btn, so the form reads as the same site
+   rather than a widget bolted on. The button sits beside the field until a phone
+   needs the width. */
 .newsletter {
   border-top: var(--rule) solid var(--color-divider);
   padding: 32px 0 40px;
@@ -552,6 +528,8 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 /* Tucked under an article or a list rather than standing on its own page: the
    rule still separates it, the kicker goes, and the block sits tighter. */
 .newsletter--compact { padding: 28px 0 32px; }
+/* Only the form, under a heading the page already has. */
+.newsletter--bare { padding: 0; border-top: 0; }
 
 .newsletter__intro { max-width: 58ch; margin-bottom: 20px; }
 .newsletter__title {
@@ -571,30 +549,45 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 }
 
 .newsletter__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+  max-width: 500px;
 }
 /* site.js swaps the form for the status panel by setting .hidden on it — an
    author `display` beats the UA rule for [hidden], so restate it here or the
    form stays on screen under "Check your inbox". */
 .newsletter__form[hidden] { display: none; }
-/* The field carries the error slot, so it grows and the button does not. */
-.newsletter__field { flex: 1 1 240px; min-width: 0; }
-.newsletter__submit { flex: 0 0 auto; min-height: 36px; }
+/* Everything but the field and its button gets a row of its own: the label, the
+   error, and Turnstile's box on the rare visit it asks for a click. */
+.newsletter__form > :not(.newsletter__input, .newsletter__submit) { grid-column: 1 / -1; }
+.newsletter__label {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--color-text) 75%, transparent);
+}
+/* 16px or iOS zooms the page when the field takes focus, and 48px is a
+   comfortable thumb. The system's own sizes are for denser forms. */
+.newsletter__input { min-height: 48px; padding: 10px 14px; font-size: 16px; }
+.newsletter__submit { min-height: 48px; padding-inline: 22px; font-size: 15px; }
+/* Turnstile's box is 0px tall unless it wants a click. The gap above it comes out
+   of the note's, so a hidden one leaves no hole. */
+.newsletter__form .cf-turnstile { margin-top: 10px; }
+.newsletter__form:has(.cf-turnstile) + .newsletter__note { margin-top: 4px; }
 
 .newsletter__note {
   font-size: 12.5px;
   line-height: 1.6;
   color: color-mix(in srgb, var(--color-text) 65%, transparent);
-  max-width: 56ch;
+  max-width: 500px;
   margin: 14px 0 0;
 }
+/* Once the form has given way to "Check your inbox", its small print goes too. */
+.newsletter__form[hidden] + .newsletter__note { display: none; }
 
 .newsletter__status {
-  max-width: 480px;
+  max-width: 500px;
   background: var(--color-text);
   color: var(--color-bg);
   padding: 18px 20px;
@@ -863,36 +856,32 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding-top: 28px;
-  }
-  /* Copy and the buttons come first: on a phone the clip used to fill the
-     whole first screen and push the headline below the fold. */
-  .home-hero { gap: 36px; padding: 32px 0 48px; }
-  .home-hero__figure {
-    margin-right: 8px;
-    box-shadow: 8px 8px 0 color-mix(in srgb, var(--color-text) 10%, transparent);
-  }
+  /* The words and the form come first: on a phone the clip would fill the whole
+     first screen and push them below the fold. */
+  .home-hero { padding: 36px 0 52px; }
+  .home-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .home-hero__figure { margin-right: 8px; box-shadow: 8px 8px 0 var(--color-accent); }
 
-  .home-section {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 44px 0;
-  }
-  .home-section__num { margin: 0; }
+  .home-letter { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 48px 0; }
+  .home-letter__who { display: flex; align-items: center; gap: 16px; }
+  .home-letter__who img { width: 76px; height: 76px; }
+  .home-letter__who p { margin: 0; }
+
+  .home-section { padding: 48px 0; }
+  .home-section__head { margin-bottom: 24px; }
+
+  .home-signup { padding: 48px 0 52px; }
+  .home-signup .newsletter { grid-template-columns: minmax(0, 1fr); }
+  .home-signup .newsletter__intro { grid-row: auto; margin-bottom: 24px; }
+  .home-signup .newsletter > :not(.newsletter__intro) { grid-column: 1; }
+
+  .project-list > .project { padding: 40px 0; }
 
   .footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer__contact { grid-column: 1 / -1; }
 }
 
 @media (max-width: 640px) {
-  .home-hero__actions { gap: 14px 22px; }
-  .home-hero__actions .btn { flex: 1 1 100%; }
-
-  .projects { grid-template-columns: minmax(0, 1fr); }
-
   .entry { grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; padding: 16px 0; }
   .entry > img,
   .entry__blank { width: 88px; }
@@ -949,6 +938,8 @@ section[id], main[id], #top { scroll-margin-top: 76px; }
 
 @media (max-width: 520px) {
   :root { --gutter: 20px; }
+  .newsletter__form { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .newsletter__submit { margin-top: 10px; }
   .cookie-consent { right: 12px; bottom: 12px; width: calc(100vw - 24px); padding: 20px; }
   .cookie-consent__actions { flex-direction: column-reverse; }
   .cookie-consent__actions .btn { width: 100%; }

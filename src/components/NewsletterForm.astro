@@ -8,9 +8,11 @@ interface Props {
   lede?: string;
   /** Strips the intro copy down for use inside another section. */
   compact?: boolean;
+  /** The id of a heading the page already has. The form then comes without an
+      intro of its own and takes its accessible name from that heading. */
+  labelledby?: string;
   buttonLabel?: string;
-  /** The small print under the form. The default describes the newsletter; the
-      community waitlist is the same double opt-in but not the same promise. */
+  /** The small print under the form. */
   note?: string;
 }
 
@@ -20,53 +22,82 @@ const {
   heading = "Tips and tricks, straight to your inbox",
   lede = "Short, practical notes on SEO, marketing and AI automation — the things that worked, and the ones that only looked like they did.",
   compact = false,
+  labelledby,
   buttonLabel = "Subscribe",
   note = "You'll get one email asking you to confirm — nothing arrives until you click it. Unsubscribe from any issue in one click.",
 } = Astro.props;
 
-// Same optional Turnstile switch as the contact form: unset means the honeypot
-// and the server-side rate limit carry spam duty alone.
+// Optional: unset means the honeypot and the server-side rate limit carry spam
+// duty alone. "interaction-only" keeps the widget out of sight unless it wants a
+// click. Left visible, its 300px box broke the one-row form into three.
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 
 // Ids have to be unique — this component appears twice on some pages.
 const uid = `nl-${source.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
 ---
 
-<section class:list={["newsletter", compact && "newsletter--compact"]} id={anchor}>
-  <div class="newsletter__intro">
-    {!compact && <span class="kicker">Newsletter</span>}
-    <h2 class="newsletter__title">{heading}</h2>
-    <p class="newsletter__lede">{lede}</p>
-  </div>
+<div
+  class:list={[
+    "newsletter",
+    compact && "newsletter--compact",
+    labelledby && "newsletter--bare",
+  ]}
+  id={anchor}
+>
+  {
+    !labelledby && (
+      <div class="newsletter__intro">
+        {!compact && <span class="kicker">Newsletter</span>}
+        <h2 class="newsletter__title" id={`${uid}-title`}>{heading}</h2>
+        <p class="newsletter__lede">{lede}</p>
+      </div>
+    )
+  }
 
-  {/* No `novalidate` here: without JS the browser validates and posts for real. */}
-  <form class="newsletter__form" method="POST" action="/api/subscribe" data-newsletter-form>
+  {/* No `novalidate` here: without JS the browser validates and posts for real.
+      Named after its heading, because the homepage has two of these. */}
+  <form
+    class="newsletter__form"
+    method="POST"
+    action="/api/subscribe"
+    aria-labelledby={labelledby ?? `${uid}-title`}
+    data-newsletter-form
+  >
     <input type="hidden" name="source" value={source} />
 
-    <div class="field newsletter__field">
-      <label class="sr-only" for={`${uid}-email`}>Email address</label>
-      <input
-        class="input"
-        type="email"
-        id={`${uid}-email`}
-        name="email"
-        placeholder="you@company.com"
-        autocomplete="email"
-        required
-        maxlength="200"
-      />
-      <p class="field__error" id={`${uid}-email-error`} data-error-for="email" hidden></p>
-    </div>
+    <label class="newsletter__label" for={`${uid}-email`}>Your email address</label>
+    <input
+      class="input newsletter__input"
+      type="email"
+      id={`${uid}-email`}
+      name="email"
+      placeholder="you@company.com"
+      autocomplete="email"
+      autocapitalize="none"
+      spellcheck="false"
+      enterkeyhint="send"
+      required
+      maxlength="200"
+    />
+    <button class="btn btn-primary newsletter__submit" type="submit">{buttonLabel}</button>
+    <p class="field__error" id={`${uid}-email-error`} data-error-for="email" hidden></p>
+
+    {
+      turnstileKey && (
+        <div
+          class="cf-turnstile"
+          data-sitekey={turnstileKey}
+          data-theme="light"
+          data-appearance="interaction-only"
+        />
+      )
+    }
 
     {/* Honeypot: hidden from people, tempting to bots. */}
     <div class="hp" aria-hidden="true">
       <label for={`${uid}-company`}>Company</label>
       <input type="text" id={`${uid}-company`} name="company" tabindex="-1" autocomplete="off" />
     </div>
-
-    {turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-theme="light" />}
-
-    <button class="btn btn-primary newsletter__submit" type="submit">{buttonLabel}</button>
   </form>
 
   <p class="newsletter__note">{note}</p>
@@ -75,7 +106,7 @@ const uid = `nl-${source.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
     <p class="newsletter__status-title"></p>
     <p class="newsletter__status-body"></p>
   </div>
-</section>
+</div>
 
 {
   turnstileKey && (

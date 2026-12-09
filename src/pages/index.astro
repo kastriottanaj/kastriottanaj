@@ -3,11 +3,13 @@ import { getCollection } from "astro:content";
 
 import Base from "../layouts/Base.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
+import ProjectRow from "../components/ProjectRow.astro";
 import { BOOKING, COMPANY, PROJECTS, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
 
-/* A personal site: who I am, what I'm building, what I've written. The
-   services, pricing and case studies live on marketingchains.com now — the
-   nav's "Services" link and the Marketing Chains card both go there. */
+/* A personal site with one thing to do on it: the sign-up opens the page and
+   closes it. Between the two, a short letter, Visifluent, and the latest posts.
+   Every project is on /projects/, and the services, pricing and case studies are
+   on marketingchains.com. */
 
 const posts = (await getCollection("blog", ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
@@ -64,44 +66,35 @@ const website = {
   preloadImage="/video/kastriot-tanaj-poster.jpg"
   preloadImageMedia="(min-width: 900px)"
 >
-  <div class="wrap" id="top">
-    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
-    <section class="hero home-hero" aria-labelledby="home-title">
+  <!-- ── Hero: the promise, the sign-up, and who is making it ──────────── -->
+  <section class="home-hero on-dark" aria-labelledby="home-title">
+    <div class="wrap home-hero__inner">
       <div class="home-hero__copy">
-        <p class="home-hero__hello">Hi, I'm Kastriot.</p>
-        <p class="home-hero__role">SEO specialist and founder, based in {SITE.locality}.</p>
+        <p class="home-hero__hello">Hi, I'm Kastriot, an SEO specialist in {SITE.locality}.</p>
         <h1 class="home-hero__title" id="home-title">
-          Building search tools. <span class="home-hero__accent">Writing down what works.</span>
+          Get your website found <span class="home-hero__accent">on&nbsp;Google and in AI answers.</span>
         </h1>
         <p class="home-hero__lede">
-          I run {COMPANY.legalName}, the company behind my client work, and I'm building
-          {" "}{VENTURES.visifluent.name}, a platform that tracks Google rankings and AI answers
-          together. This site is where I write about SEO, AI search and automation.
+          I write short, practical emails about SEO, AI search and automation: what worked, and
+          what only looked like it did.
         </p>
-        <div class="home-hero__actions">
+        <NewsletterForm
+          source="home-hero"
+          labelledby="home-title"
+          note="Free. You'll get one email to confirm, and you can unsubscribe with one click."
+        />
+        <p class="home-hero__talk">
+          Rather talk it through?{" "}
           <a
-            class="btn btn-primary btn--lg"
             href={BOOKING.href}
             target="_blank"
             rel="noopener"
             data-booking
             aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
           >{BOOKING.label}</a>
-          <a class="home-link" href="#projects">
-            What I'm building
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-          </a>
-          <a class="home-link" href="/blog/">
-            Read the blog
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-          </a>
-        </div>
-        <p class="hero__meta">
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin" /></svg>
-          <span>{SITE.based}</span>
         </p>
       </div>
-      <div class="hero__figure hero__figure--video home-hero__figure">
+      <div class="hero__figure--video home-hero__figure">
         {/* The src is attached by the script below rather than by the parser —
             a 3 MB autoplaying clip has no business racing the first paint on a
             phone. Above 900px this figure sits beside the h1 and its poster is
@@ -121,113 +114,122 @@ const website = {
           <span>Sound on</span>
         </button>
       </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <!-- ── A short letter ──────────────────────────────────────────────── -->
+    <section class="home-letter" aria-labelledby="letter-title">
+      <div class="home-letter__who">
+        <img
+          src="/assets/about/contact-kastriot-tanaj.webp"
+          alt=""
+          width="288"
+          height="288"
+          loading="lazy"
+          decoding="async"
+        />
+        <p>
+          <strong>{SITE.name}</strong>{" "}
+          Founder of {COMPANY.legalName} and {VENTURES.visifluent.name}
+        </p>
+      </div>
+      <div class="home-letter__text">
+        <h2 class="home-section__title" id="letter-title">AEO, GEO, AI&nbsp;SEO: it's still SEO</h2>
+        <p>
+          I've worked in SEO for five years: for a Swiss company, a German company, agencies and my
+          own clients. In that time people started asking ChatGPT, Claude and Perplexity as well as
+          Google, and SEO got a few new names.
+        </p>
+        <p>
+          Some tactics are new, like opening a page with a short, clear answer. But if you get the
+          basics right, you do well in AI search too. So that's what I write about here: the basics,
+          and what I learn from client work.
+        </p>
+        <p>
+          I also built {VENTURES.visifluent.name}, so anyone with a website can see where they stand
+          in Google and in AI answers, and know what to fix first. And if you'd rather have the work
+          done for you, that's my company,{" "}
+          <a href={VENTURES.company.href} target="_blank" rel="noopener">Marketing Chains<span class="sr-only"> (opens in a new tab)</span></a>.
+        </p>
+        <a class="home-link" href="/about/">
+          More about me
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+        </a>
+      </div>
     </section>
 
-    <!-- ── 01 Projects ─────────────────────────────────────────────────── -->
+    <!-- ── Visifluent ──────────────────────────────────────────────────── -->
+    {/* The id is what old links to /#projects still land on. */}
     <section class="home-section" id="projects" aria-labelledby="projects-title">
-      <p class="home-section__num"><span>01</span> / Building</p>
-      <div class="home-section__body">
-        <header class="home-section__head">
-          <h2 class="home-section__title" id="projects-title">What I'm building</h2>
-          <p class="home-section__lede">A product, a company and a community, all about search.</p>
-        </header>
-
-        <div class="projects">
-          {
-            PROJECTS.map((project, i) => (
-              <article class:list={["project", i === 0 && "project--featured"]}>
-                <img
-                  src={project.image}
-                  alt={project.imageAlt}
-                  width={project.imageWidth}
-                  height={project.imageHeight}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <header>
-                  <h3 class="project__name">
-                    <a class="card-link" href={project.href} target="_blank" rel="noopener">
-                      {project.name}
-                      <span class="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </h3>
-                  <p class="project__role">{project.role}</p>
-                </header>
-                <div class="project__copy">
-                  {project.tagline && <p class="project__tagline">{project.tagline}</p>}
-                  <p class="project__summary">{project.summary}</p>
-                </div>
-                <footer class="project__foot">
-                  {project.domain}
-                  <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
-                </footer>
-              </article>
-            ))
-          }
-        </div>
-      </div>
+      <header class="home-section__head">
+        <h2 class="home-section__title" id="projects-title">What I'm building</h2>
+        <a class="home-link" href="/projects/">
+          All projects
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+        </a>
+      </header>
+      <ProjectRow project={PROJECTS[0]} />
     </section>
 
-    <!-- ── 02 Writing ──────────────────────────────────────────────────── -->
+    <!-- ── Writing ─────────────────────────────────────────────────────── -->
     <section class="home-section" id="writing" aria-labelledby="writing-title">
-      <p class="home-section__num"><span>02</span> / Writing</p>
-      <div class="home-section__body">
-        <header class="home-section__head home-section__head--row">
-          <div>
-            <h2 class="home-section__title" id="writing-title">Latest from the blog</h2>
-            <p class="home-section__lede">SEO, AI search and automation, from the work itself.</p>
-          </div>
-          <a class="home-link" href="/blog/">
-            All posts
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-          </a>
-        </header>
+      <header class="home-section__head">
+        <h2 class="home-section__title" id="writing-title">Latest from the blog</h2>
+        <a class="home-link" href="/blog/">
+          All posts
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+        </a>
+      </header>
 
-        <ol class="entries">
-          {
-            posts.map((post) => (
-              <li>
-                <article class="entry">
-                  {post.data.image ? (
-                    <img
-                      src={post.data.image}
-                      alt=""
-                      width="160"
-                      height="108"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <span class="entry__blank" aria-hidden="true">
-                      <svg class="icon"><use href="#i-file-text" /></svg>
-                    </span>
-                  )}
-                  <header>
-                    <p class="entry__date">
-                      <time datetime={post.data.pubDate.toISOString()}>
-                        {postDate(post.data.pubDate)}
-                      </time>
-                    </p>
-                    <h3 class="entry__title">
-                      <a class="card-link" href={`/blog/${post.id}/`}>{post.data.title}</a>
-                    </h3>
-                  </header>
-                  {post.data.description && <p class="entry__desc">{post.data.description}</p>}
-                  <svg class="icon entry__arrow" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-                </article>
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+      <ol class="entries">
+        {
+          posts.map((post) => (
+            <li>
+              <article class="entry">
+                {post.data.image ? (
+                  <img
+                    src={post.data.image}
+                    alt=""
+                    width="160"
+                    height="108"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span class="entry__blank" aria-hidden="true">
+                    <svg class="icon"><use href="#i-file-text" /></svg>
+                  </span>
+                )}
+                <header>
+                  <p class="entry__date">
+                    <time datetime={post.data.pubDate.toISOString()}>
+                      {postDate(post.data.pubDate)}
+                    </time>
+                  </p>
+                  <h3 class="entry__title">
+                    <a class="card-link" href={`/blog/${post.id}/`}>{post.data.title}</a>
+                  </h3>
+                </header>
+                {post.data.description && <p class="entry__desc">{post.data.description}</p>}
+                <svg class="icon entry__arrow" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+              </article>
+            </li>
+          ))
+        }
+      </ol>
     </section>
+  </div>
 
-    <!-- ── 03 Newsletter ───────────────────────────────────────────────── -->
-    <div class="home-section home-section--newsletter">
-      <p class="home-section__num"><span>03</span> / Newsletter</p>
-      <div class="home-section__body">
-        <NewsletterForm source="home" compact heading="Get new posts by email" />
-      </div>
+  <!-- ── The sign-up again, for whoever read this far ──────────────────── -->
+  <div class="home-signup on-dark">
+    <div class="wrap">
+      <NewsletterForm
+        source="home"
+        compact
+        heading="Get new posts by email"
+        lede="Short, practical notes on SEO, AI search and automation, sent when I publish something new."
+      />
     </div>
   </div>
 <script>

@@ -1,0 +1,68 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+import { PROJECTS, SITE } from "../lib/site";
+
+const title = `Projects: Visifluent & Marketing Chains — ${SITE.name}`;
+const description =
+  "What Kastriot Tanaj is building: Visifluent, an SEO and AI visibility platform, Marketing Chains LLC, and an SEO community on Skool.";
+
+const url = `${SITE.url}/projects/`;
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE.url}/` },
+      { "@type": "ListItem", position: 2, name: "Projects", item: url },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Projects",
+    description,
+    url,
+    // The full Person object lives on the homepage; this points at it.
+    author: { "@id": `${SITE.url}/#person` },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: PROJECTS.map((project, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: project.name,
+        description: project.summary,
+        url: `${url}#${project.id}`,
+      })),
+    },
+  },
+];
+---
+
+<Base
+  title={title}
+  description={description}
+  image={PROJECTS[0].image}
+  imageAlt={PROJECTS[0].imageAlt}
+  schema={schema}
+>
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Projects</span>
+    </nav>
+
+    <header class="page-head">
+      <h1 class="page-head__title">What I'm building</h1>
+      <p class="page-head__lede">
+        A product, a company and a community, all about getting found in search and in AI answers.
+      </p>
+    </header>
+
+    <div class="project-list">
+      {PROJECTS.map((project, i) => <ProjectRow project={project} heading="h2" detailed eager={i === 0} />)}
+    </div>
+  </div>
+</Base>

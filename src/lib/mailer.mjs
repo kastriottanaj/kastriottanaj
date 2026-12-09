@@ -1,8 +1,8 @@
 import nodemailer from "nodemailer";
 
 /**
- * One SMTP transport and one email shell, shared by the lead notification, the
- * subscriber double opt-in mails, and scripts/send-newsletter.mjs.
+ * One SMTP transport and one email shell, shared by the subscriber double opt-in
+ * mails and scripts/send-newsletter.mjs.
  *
  * Plain JavaScript so the send script can import it under bare node.
  */
