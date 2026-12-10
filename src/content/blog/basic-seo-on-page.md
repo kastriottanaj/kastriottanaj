@@ -9,6 +9,8 @@ image: "/assets/blog/basic-seo-on-page.webp"
 imageAlt: "A laptop showing a landing page wireframe with a yellow call-to-action button next to search results, and a notebook of layout sketches"
 cluster: "seo-bootcamp"
 related: ["seo-and-geo", "local-seo-checklist-for-service-businesses"]
+home:
+  hide: true
 draft: false
 ---
 

@@ -82,10 +82,12 @@ in `llms-full.txt.ts`. The entity details come from `COMPANY` in `src/lib/site.t
   comparing computed colour against computed background. It currently exists only
   as a throwaway script. Making it a checked-in command next to `check:csp` would
   catch the next stray red in CI instead of a person noticing.
-- **An unused hash in the CSP.** `sha256-s8JG7eCb…` in `deploy/Caddyfile` allowed
+- **Two unused hashes in the CSP.** In `deploy/Caddyfile`, `sha256-s8JG7eCb…` allowed
   the inline Google tag, which went when Analytics moved behind "Accept"
-  (`src/scripts/site.js`). Harmless. Drop it the next time the file is installed
-  for another reason.
+  (`src/scripts/site.js`), and `sha256-nlgIKvGk…` the script of the homepage's old
+  video. Harmless. Drop them the next time the file is installed for another reason.
+- **The old homepage video.** `public/video/` (3 MB) is linked from nowhere since the
+  homepage was redesigned. Delete it once nothing is meant to use it again.
 - **`RESEND_API_KEY` in `/etc/kastriottanaj/env` is unused.** Nothing reads it —
   mail goes through nodemailer over SMTP. A live key with no purpose; worth
   revoking at Resend.

@@ -16,7 +16,8 @@
     "check:sitemap": "node scripts/check-sitemap.mjs",
     "check:csp": "node scripts/check-csp.mjs",
     "og:images": "node scripts/build-og-images.mjs",
-    "check:og": "node scripts/check-og-images.mjs"
+    "check:og": "node scripts/check-og-images.mjs",
+    "home:images": "node scripts/build-home-images.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.2",

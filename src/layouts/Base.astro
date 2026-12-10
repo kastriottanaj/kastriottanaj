@@ -4,6 +4,8 @@ import { SITE } from "../lib/site";
 import { shareCard } from "../lib/og.mjs";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
+import HomeHeader from "../components/home/HomeHeader.astro";
+import HomeFooter from "../components/home/HomeFooter.astro";
 import IconSprite from "../components/IconSprite.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import MetaPixel from "../components/MetaPixel.astro";
@@ -39,13 +41,15 @@ interface Props {
   /** JSON-LD objects, serialised into the head. */
   schema?: Record<string, unknown>[];
   /**
-   * Root-relative image to preload at high priority. Only for an LCP element
-   * the parser finds late — a <video> poster, or a CSS background.
+   * The page's largest image, fetched ahead of everything else. The same srcset and
+   * sizes as its <img>, or the browser downloads two files.
    */
-  preloadImage?: string;
-  /** Media condition for that preload. Set it where the element is only the LCP
-      at some widths — preloading it at the others just races the real one. */
-  preloadImageMedia?: string;
+  preloadImage?: { src: string; srcset: string; sizes: string };
+  /**
+   * The homepage has a look of its own: its header and footer, the palette and type
+   * in styles/home.css, and every weight of Archivo rather than the usual three.
+   */
+  home?: boolean;
 }
 
 const {
@@ -60,7 +64,7 @@ const {
   noindex = false,
   schema = [],
   preloadImage,
-  preloadImageMedia,
+  home = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
@@ -94,8 +98,9 @@ const [firstName, ...surname] = SITE.name.split(" ");
         <link
           rel="preload"
           as="image"
-          href={preloadImage}
-          media={preloadImageMedia}
+          href={preloadImage.src}
+          imagesrcset={preloadImage.srcset}
+          imagesizes={preloadImage.sizes}
           fetchpriority="high"
         />
       )
@@ -159,10 +164,10 @@ const [firstName, ...surname] = SITE.name.split(" ");
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <meta name="theme-color" content="#f3f2f2" />
+    <meta name="theme-color" content={home ? "#faf9f8" : "#f3f2f2"} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Blog`} href="/rss.xml" />
 
-    <Font cssVariable="--font-archivo" preload />
+    <Font cssVariable={home ? "--font-archivo-variable" : "--font-archivo"} preload />
 
     {
       schema.map((entry) => (
@@ -175,17 +180,17 @@ const [firstName, ...surname] = SITE.name.split(" ");
     }
   </head>
 
-  <body>
+  <body class={home ? "home" : undefined}>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <IconSprite>
-      <Nav />
+      {home ? <HomeHeader /> : <Nav />}
 
       <main id="main">
         <slot />
       </main>
 
-      <Footer />
+      {home ? <HomeFooter /> : <Footer />}
       <CookieConsent />
     </IconSprite>
 

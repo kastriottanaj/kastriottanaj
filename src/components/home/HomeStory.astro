@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { homeImage } from "../../lib/home-images";
+
+/** One post under "Latest articles": the large one, or a row beside it. The title is
+    the link, and its ::after covers the card, so the whole of it can be clicked. */
+interface Props {
+  post: CollectionEntry<"blog">;
+  lead?: boolean;
+}
+
+const { post, lead = false } = Astro.props;
+const { home, title, tags, image, imageAlt } = post.data;
+
+const category = home.category ?? tags.at(-1);
+
+/* The homepage's own photograph, or else the post's card art, or else neither: then
+   .home-photo is left to paint its own ground. */
+const picture = home.image
+  ? { ...homeImage(home.image), alt: home.imageAlt }
+  : image && { src: image, alt: imageAlt ?? "" };
+
+/* The width each is drawn at (styles/home.css), for the browser to pick a file by. */
+const sizes = lead
+  ? "(max-width: 699px) 92vw, (max-width: 1412px) 38vw, 549px"
+  : "(max-width: 699px) 28vw, (max-width: 1000px) 19vw, 188px";
+---
+
+<article class:list={["story", lead ? "story--lead" : "story--row"]}>
+  <div class="home-photo">
+    {picture && <img {...picture} sizes={home.image && sizes} loading="lazy" decoding="async" />}
+  </div>
+  <div class="story__text">
+    {category && <p class="story__category">{category}</p>}
+    <h3 class="story__title">
+      <a class="card-link" href={`/blog/${post.id}/`}>{home.title ?? title}</a>
+    </h3>
+    {
+      lead && (
+        <span class="text-link" aria-hidden="true">
+          Read article
+          <svg class="glyph"><use href="#i-ph-arrow-right" /></svg>
+        </span>
+      )
+    }
+  </div>
+  {!lead && <svg class="glyph story__arrow" aria-hidden="true"><use href="#i-ph-arrow-right-light" /></svg>}
+</article>

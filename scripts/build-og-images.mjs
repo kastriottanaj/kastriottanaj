@@ -34,9 +34,14 @@ const PAGE_CARDS = [
   "/assets/ai-seo.webp", // SITE.ogImage — the fallback every other page uses
   "/assets/about/kastriot-about-hero.webp",
   "/assets/blog/kastriot-tanaj-blog.webp",
+  "/assets/home/kastriot-chess-1439.webp",
   "/assets/newsletter/kastriot-tanaj-newsletter.webp",
   "/assets/projects/visifluent-card.webp",
 ];
+
+/** Pictures to crop whatever their shape, and the edge to keep: the portrait is too
+    tall for the rule below, and its face is at the top. */
+const CROP = { "/assets/home/kastriot-chess-1439.webp": "top" };
 
 /** The off-white the site sits on, so a letterboxed card matches the page. */
 const MATTE = { r: 243, g: 242, b: 242 };
@@ -81,7 +86,7 @@ for (const src of sources) {
   }
 
   const { width, height } = await sharp(from).metadata();
-  const fit = fitFor(width, height);
+  const fit = CROP[src] ? "cover" : fitFor(width, height);
 
   if (width < OG_WIDTH || height < OG_HEIGHT) {
     console.warn(`  upscaling ${width}x${height}  ${src} — the card will be soft`);
@@ -89,7 +94,7 @@ for (const src of sources) {
 
   mkdirSync(dirname(to), { recursive: true });
   await sharp(from)
-    .resize(OG_WIDTH, OG_HEIGHT, { fit, background: MATTE, kernel: "lanczos3" })
+    .resize(OG_WIDTH, OG_HEIGHT, { fit, position: CROP[src] ?? "centre", background: MATTE, kernel: "lanczos3" })
     // Flattened because a JPEG has no alpha, and an unflattened PNG with
     // transparency comes out black rather than off-white.
     .flatten({ background: MATTE })

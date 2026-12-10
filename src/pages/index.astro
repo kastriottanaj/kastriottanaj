@@ -2,277 +2,203 @@
 import { getCollection } from "astro:content";
 
 import Base from "../layouts/Base.astro";
+import HomeStory from "../components/home/HomeStory.astro";
 import NewsletterForm from "../components/NewsletterForm.astro";
-import ProjectRow from "../components/ProjectRow.astro";
-import { BOOKING, COMPANY, PROJECTS, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
+import { homeImage } from "../lib/home-images";
+import { homePosts } from "../lib/home-posts.mjs";
+import { COMPANIES, COMPANY, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
+import "../styles/home.css";
 
-/* A personal site with one thing to do on it: the sign-up opens the page and
-   closes it. Between the two, a short letter, Visifluent, and the latest posts.
-   Every project is on /projects/, and the services, pricing and case studies are
-   on marketingchains.com. */
+/* The writing comes first: who is writing, the latest articles, then the two
+   companies in a line each, and the newsletter. Which articles show is decided by
+   the posts themselves, see `home` in content.config.ts. */
 
-const posts = (await getCollection("blog", ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 5);
+const title = `${SITE.name} | SEO Specialist & Writer`;
+const description =
+  "Read Kastriot Tanaj’s practical articles on SEO, AI search and automation, drawn from five years of client work. Explore Visifluent and Marketing Chains.";
 
-/** "09 / 2026". Read in UTC: pubDate is a bare YYYY-MM-DD, parsed as UTC midnight. */
-const postDate = (date: Date) =>
-  `${String(date.getUTCMonth() + 1).padStart(2, "0")} / ${date.getUTCFullYear()}`;
+const [lead, ...rows] = homePosts(await getCollection("blog", ({ data }) => !data.draft));
 
-const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": `${SITE.url}/#person`,
-  name: SITE.name,
-  url: `${SITE.url}/`,
-  image: new URL("/assets/about/contact-kastriot-tanaj.webp", SITE.url).href,
-  jobTitle: SITE.jobTitle,
-  telephone: SITE.phone,
-  email: SITE.email,
-  description: `SEO specialist, founder of ${COMPANY.legalName} and of ${VENTURES.visifluent.name}.`,
-  sameAs: SOCIAL_URLS,
-  worksFor: {
+/* Drawn at its full height on the right of the hero, so from 1133px the hero's
+   height decides how wide it is, and no longer the window (styles/home.css). */
+const portrait = {
+  ...homeImage("kastriot-chess"),
+  sizes: "(min-width: 1720px) 66vw, (min-width: 1133px) 1133px, 100vw",
+};
+
+const personId = `${SITE.url}/#person`;
+/* The ids the companies' own sites give themselves, so a search engine can tell that
+   these are the same two. Visifluent is run by Marketing Chains LLC, as its site says. */
+const agencyId = `${VENTURES.company.href}/#organization`;
+const visifluentId = `${VENTURES.visifluent.href}/#organization`;
+
+const schema = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": personId,
+    name: SITE.name,
+    url: `${SITE.url}/`,
+    image: new URL("/assets/about/contact-kastriot-tanaj.webp", SITE.url).href,
+    jobTitle: "SEO specialist and writer",
+    telephone: SITE.phone,
+    email: SITE.email,
+    description: `SEO specialist, software developer and writer in ${SITE.locality}, ${SITE.countryName}. Founder of ${VENTURES.visifluent.name} and Marketing Chains.`,
+    sameAs: SOCIAL_URLS,
+    worksFor: [{ "@id": agencyId }, { "@id": visifluentId }],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: SITE.locality,
+      addressCountry: SITE.country,
+    },
+    knowsAbout: [
+      "Search engine optimization",
+      "AI search",
+      "Marketing automation",
+      "Software development",
+    ],
+  },
+  {
+    "@context": "https://schema.org",
     "@type": "Organization",
-    name: COMPANY.legalName,
-    url: VENTURES.company.href,
+    "@id": agencyId,
+    name: "Marketing Chains",
+    legalName: COMPANY.legalName,
+    url: `${VENTURES.company.href}/`,
+    description: "An SEO and web development agency.",
+    founder: { "@id": personId },
   },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: SITE.locality,
-    addressCountry: SITE.country,
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": visifluentId,
+    name: VENTURES.visifluent.name,
+    legalName: COMPANY.legalName,
+    url: `${VENTURES.visifluent.href}/`,
+    description: "A software platform that tracks Google rankings and AI visibility.",
+    founder: { "@id": personId },
+    parentOrganization: { "@id": agencyId },
   },
-  knowsAbout: [
-    "Search Engine Optimization",
-    "AI search visibility",
-    "AI Automation",
-    "Web Development",
-  ],
-};
-
-const website = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": `${SITE.url}/#website`,
-  url: `${SITE.url}/`,
-  name: SITE.name,
-  publisher: { "@id": `${SITE.url}/#person` },
-};
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE.url}/#website`,
+    url: `${SITE.url}/`,
+    name: SITE.name,
+    description,
+    inLanguage: "en",
+    publisher: { "@id": personId },
+  },
+];
 ---
 
 <Base
-  title={SITE.title}
-  description={SITE.description}
-  schema={[person, website]}
-  preloadImage="/video/kastriot-tanaj-poster.jpg"
-  preloadImageMedia="(min-width: 900px)"
+  title={title}
+  description={description}
+  image={portrait.src}
+  imageAlt="Kastriot Tanaj holding a chess piece"
+  schema={schema}
+  preloadImage={portrait}
+  home
 >
-  <!-- ── Hero: the promise, the sign-up, and who is making it ──────────── -->
-  <section class="home-hero on-dark" aria-labelledby="home-title">
-    <div class="wrap home-hero__inner">
-      <div class="home-hero__copy">
-        <p class="home-hero__hello">Hi, I'm Kastriot, an SEO specialist in {SITE.locality}.</p>
-        <h1 class="home-hero__title" id="home-title">
-          Get your website found <span class="home-hero__accent">on&nbsp;Google and in AI answers.</span>
-        </h1>
-        <p class="home-hero__lede">
-          I write short, practical emails about SEO, AI search and automation: what worked, and
-          what only looked like it did.
+  <section class="home-hero" aria-labelledby="home-title">
+    <img
+      class="home-hero__photo"
+      {...portrait}
+      alt="Kastriot Tanaj in a teal hoodie, holding a chess piece above a wooden chessboard"
+      fetchpriority="high"
+    />
+    <div class="home-wrap home-hero__copy">
+      <div class="home-hero__name">
+        <p class="home-hero__byline">
+          <span>SEO specialist &amp; writer</span>{" "}
+          <span class="home-hero__slash" aria-hidden="true">/</span>{" "}
+          <span>{SITE.locality}, {SITE.countryName}</span>
         </p>
-        <NewsletterForm
-          source="home-hero"
-          labelledby="home-title"
-          note="Free. You'll get one email to confirm, and you can unsubscribe with one click."
-        />
-        <p class="home-hero__talk">
-          Rather talk it through?{" "}
-          <a
-            href={BOOKING.href}
-            target="_blank"
-            rel="noopener"
-            data-booking
-            aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
-          >{BOOKING.label}</a>
-        </p>
+        <h1 class="home-hero__title" id="home-title">I’m Kastriot<br /> Tanaj<span class="dot">.</span></h1>
       </div>
-      <div class="hero__figure--video home-hero__figure">
-        {/* The src is attached by the script below rather than by the parser —
-            a 3 MB autoplaying clip has no business racing the first paint on a
-            phone. Above 900px this figure sits beside the h1 and its poster is
-            what LCP measures, which is why that poster alone is preloaded, and
-            only at those widths. See the comment on the loader. */}
-        <video
-          class="hero__video"
-          data-src="/video/kastriot-tanaj.mp4"
-          poster="/video/kastriot-tanaj-poster.jpg"
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-label="Kastriot Tanaj introducing his work"
-        ></video>
-        <button class="hero__sound" type="button" data-hero-sound aria-pressed="false">
-          <span>Sound on</span>
-        </button>
+      <div class="home-hero__more">
+        <p class="home-hero__bio">
+          I write about SEO, AI search and automation. My articles draw on five years of testing
+          what works on client&nbsp;websites.
+        </p>
+        <div class="home-hero__actions">
+          <a class="btn home-hero__read" href="#articles">
+            Read my articles
+            <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-down" /></svg>
+          </a>
+          <a class="text-link" href="/about/">
+            About me
+            <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <div class="wrap">
-    <!-- ── A short letter ──────────────────────────────────────────────── -->
-    <section class="home-letter" aria-labelledby="letter-title">
-      <div class="home-letter__who">
-        <img
-          src="/assets/about/contact-kastriot-tanaj.webp"
-          alt=""
-          width="288"
-          height="288"
-          loading="lazy"
-          decoding="async"
-        />
-        <p>
-          <strong>{SITE.name}</strong>{" "}
-          Founder of {COMPANY.legalName} and {VENTURES.visifluent.name}
-        </p>
+  <section class="home-wrap home-articles" id="articles" aria-labelledby="articles-title">
+    <header class="home-articles__head">
+      <h2 class="home-title" id="articles-title">Latest <span class="nowrap">articles<span class="dot">.</span></span></h2>
+      <a class="text-link" href="/blog/">
+        View all articles
+        <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+      </a>
+    </header>
+    <div class="home-articles__grid">
+      {lead && <HomeStory post={lead} lead />}
+      <div class="home-articles__rows">
+        {rows.map((post) => <HomeStory post={post} />)}
       </div>
-      <div class="home-letter__text">
-        <h2 class="home-section__title" id="letter-title">AEO, GEO, AI&nbsp;SEO: it's still SEO</h2>
-        <p>
-          I've worked in SEO for five years: for a Swiss company, a German company, agencies and my
-          own clients. In that time people started asking ChatGPT, Claude and Perplexity as well as
-          Google, and SEO got a few new names.
-        </p>
-        <p>
-          Some tactics are new, like opening a page with a short, clear answer. But if you get the
-          basics right, you do well in AI search too. So that's what I write about here: the basics,
-          and what I learn from client work.
-        </p>
-        <p>
-          I also built {VENTURES.visifluent.name}, so anyone with a website can see where they stand
-          in Google and in AI answers, and know what to fix first. And if you'd rather have the work
-          done for you, that's my company,{" "}
-          <a href={VENTURES.company.href} target="_blank" rel="noopener">Marketing Chains<span class="sr-only"> (opens in a new tab)</span></a>.
-        </p>
-        <a class="home-link" href="/about/">
-          More about me
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-        </a>
+    </div>
+  </section>
+
+  <section class="home-wrap home-companies" id="projects" aria-labelledby="projects-title">
+    <h2 class="home-title" id="projects-title">What I’m <span class="nowrap">building<span class="dot">.</span></span></h2>
+    <p class="home-companies__lede">I founded Visifluent and Marketing Chains.</p>
+    <div class="home-companies__grid">
+      {
+        COMPANIES.map((company) => (
+          <article class="company">
+            <div class="home-photo">
+              <img
+                {...homeImage(company.photo)}
+                sizes="(max-width: 699px) 38vw, (max-width: 1150px) 24vw, 274px"
+                alt={company.photoAlt}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="company__text">
+              <h3 class="company__name">
+                <img src={company.logo} alt="" width="46" height="46" loading="lazy" decoding="async" />
+                {company.name}
+              </h3>
+              <p class="company__description">{company.description}</p>
+              <a class="text-link card-link" href={company.href} target="_blank" rel="noopener">
+                {new URL(company.href).hostname}
+                <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="home-newsletter" id="newsletter" aria-labelledby="newsletter-title">
+    <div class="home-wrap home-newsletter__inner">
+      <div>
+        <h2 class="home-newsletter__title" id="newsletter-title">SEO notes from<br /> my desk<span class="dot">.</span></h2>
+        <p class="home-newsletter__lede">Get new articles by email.</p>
       </div>
-    </section>
-
-    <!-- ── Visifluent ──────────────────────────────────────────────────── -->
-    {/* The id is what old links to /#projects still land on. */}
-    <section class="home-section" id="projects" aria-labelledby="projects-title">
-      <header class="home-section__head">
-        <h2 class="home-section__title" id="projects-title">What I'm building</h2>
-        <a class="home-link" href="/projects/">
-          All projects
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-        </a>
-      </header>
-      <ProjectRow project={PROJECTS[0]} />
-    </section>
-
-    <!-- ── Writing ─────────────────────────────────────────────────────── -->
-    <section class="home-section" id="writing" aria-labelledby="writing-title">
-      <header class="home-section__head">
-        <h2 class="home-section__title" id="writing-title">Latest from the blog</h2>
-        <a class="home-link" href="/blog/">
-          All posts
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-        </a>
-      </header>
-
-      <ol class="entries">
-        {
-          posts.map((post) => (
-            <li>
-              <article class="entry">
-                {post.data.image ? (
-                  <img
-                    src={post.data.image}
-                    alt=""
-                    width="160"
-                    height="108"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <span class="entry__blank" aria-hidden="true">
-                    <svg class="icon"><use href="#i-file-text" /></svg>
-                  </span>
-                )}
-                <header>
-                  <p class="entry__date">
-                    <time datetime={post.data.pubDate.toISOString()}>
-                      {postDate(post.data.pubDate)}
-                    </time>
-                  </p>
-                  <h3 class="entry__title">
-                    <a class="card-link" href={`/blog/${post.id}/`}>{post.data.title}</a>
-                  </h3>
-                </header>
-                {post.data.description && <p class="entry__desc">{post.data.description}</p>}
-                <svg class="icon entry__arrow" aria-hidden="true"><use href="#i-arrow-right" /></svg>
-              </article>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-  </div>
-
-  <!-- ── The sign-up again, for whoever read this far ──────────────────── -->
-  <div class="home-signup on-dark">
-    <div class="wrap">
       <NewsletterForm
         source="home"
-        compact
-        heading="Get new posts by email"
-        lede="Short, practical notes on SEO, AI search and automation, sent when I publish something new."
+        labelledby="newsletter-title"
+        placeholder="Your email address"
+        arrow
+        note="You’ll get one email to confirm. Unsubscribe with one click."
       />
     </div>
-  </div>
-<script>
-  const heroVideo = document.querySelector(".hero__video");
-  const soundBtn = document.querySelector("[data-hero-sound]");
-
-  if (heroVideo instanceof HTMLVideoElement) {
-    // Some browsers only honour autoplay once the muted flag is set in JS too.
-    heroVideo.muted = true;
-    const play = () => heroVideo.play().catch(() => {});
-
-    /* The clip is 3 MB against a throttled mobile connection, and it used to
-       download alongside the CSS, the fonts and its own poster. Holding the src
-       back until `load` lets whatever LCP measures paint first — the poster on
-       a wide screen, the h1 on a phone, where the figure now sits below the
-       copy — and leaves the clip the whole connection afterwards. */
-    const start = () => {
-      const src = heroVideo.dataset.src;
-      if (!src || heroVideo.hasAttribute("src")) return;
-      heroVideo.src = src;
-      play();
-    };
-
-    // prefers-reduced-motion hides the video and paints the poster through CSS,
-    // so there is nothing worth downloading.
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      if (document.readyState === "complete") start();
-      else window.addEventListener("load", start, { once: true });
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && heroVideo.hasAttribute("src")) play();
-    });
-
-    const soundLabel = soundBtn?.querySelector("span");
-    soundBtn?.addEventListener("click", () => {
-      // The button can be reached before `load` fires on a slow connection.
-      start();
-      heroVideo.muted = !heroVideo.muted;
-      soundBtn.setAttribute("aria-pressed", String(!heroVideo.muted));
-      if (soundLabel) soundLabel.textContent = heroVideo.muted ? "Sound on" : "Sound off";
-      play();
-    });
-  }
-</script>
+  </section>
 </Base>

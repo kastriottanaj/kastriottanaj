@@ -9,6 +9,10 @@ image: "/assets/blog/automating-client-reporting-with-python.webp"
 imageAlt: "A laptop on a desk at night showing a reporting script mid-run"
 cluster: "seo-bootcamp"
 related: ["why-seo-changed-with-ai-overviews", "local-seo-checklist-for-service-businesses"]
+home:
+  category: "Automation"
+  image: "python"
+  imageAlt: "Python code on a monitor beside a desk lamp"
 ---
 
 Client reporting is the work that quietly eats an agency. It is not hard, it is not

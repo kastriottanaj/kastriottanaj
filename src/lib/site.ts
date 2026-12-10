@@ -3,7 +3,6 @@
 export const SITE = {
   url: "https://kastriottanaj.com",
   name: "Kastriot Tanaj",
-  title: "Kastriot Tanaj — SEO Specialist and Founder of Visifluent",
   description:
     "Notes on SEO, AI search and automation from Kastriot Tanaj, founder of Marketing Chains and of Visifluent, the SEO and AI visibility platform.",
   tagline: "Notes on SEO, AI search and automation, and the products I'm building.",
@@ -104,8 +103,8 @@ export const COMMUNITY = {
   href: "https://www.skool.com/ai-seo-marketing-club-6607/about",
 } as const;
 
-/** Where every "Book a call" button goes: the nav, the homepage hero, the
-    footer, /about/ and the 404. WhatsApp for now. When a scheduling page exists
+/** Where every "Book a call" button goes: the nav and the footer of every page but
+    the homepage, /about/ and the 404. WhatsApp for now. When a scheduling page exists
     (Calendly, Cal.com…), change `href` and `via` here and every button follows.
     Then name the tool in /privacy/, which says these buttons open WhatsApp.
     `via` finishes the buttons' accessible name, "Book a call on WhatsApp". */
@@ -136,8 +135,8 @@ export interface Project {
   imageAlt: string;
 }
 
-/** What I'm building, in the order /projects/ and /about/ show it. The first
-    entry is the one the homepage features. Images live in public/assets/projects/,
+/** What I'm building, in the order /projects/ and /about/ show it. The homepage has
+    a shorter version of its own, COMPANIES. Images live in public/assets/projects/,
     all at the same 1.9:1: the two company pictures are their own sites' share
     images, copied here because the CSP only allows images from this origin, and
     the community's is the Skool preview padded to that ratio with its own
@@ -208,6 +207,27 @@ export const PROJECTS: readonly Project[] = [
       "The community on Skool: a classroom of SEO, WordPress and automation modules beside the latest member discussions.",
   },
 ];
+
+/** The two companies, as the homepage introduces them in a line each. `photo` is a
+    picture from src/assets/home/, and the logos are the marks from their own sites. */
+export const COMPANIES = [
+  {
+    name: VENTURES.visifluent.name,
+    href: `${VENTURES.visifluent.href}/`,
+    description: "My tool for tracking Google rankings and AI mentions.",
+    photo: "visifluent",
+    photoAlt: "The Visifluent website on a laptop",
+    logo: "/assets/home/visifluent-logo.svg",
+  },
+  {
+    name: "Marketing Chains",
+    href: `${VENTURES.company.href}/`,
+    description: "My agency for SEO and web development.",
+    photo: "marketing-chains",
+    photoAlt: "The Marketing Chains website on a desktop computer",
+    logo: "/assets/home/marketing-chains-logo.svg",
+  },
+] as const;
 
 export interface NavItem {
   href: string;

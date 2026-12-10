@@ -52,8 +52,11 @@ src/
       newsletter/     confirm.ts, unsubscribe.ts
     robots.txt.ts, llms.txt.ts, llms-full.txt.ts, rss.xml.ts, sitemap-*.xml.ts
   components/         Nav, footer, sign-up form, project row, cookie banner
+    home/             The homepage's own header, footer and article card
   lib/
     site.ts           Site-wide copy, nav, projects, the booking link, company details
+    home-posts.mjs    Which posts the homepage shows, and which one is large
+    home-images.ts    The homepage's pictures, at every width they were cut to
     retired.ts        Where each retired page redirects to
     sqlite.mjs        The one database connection
     newsletter-store.mjs   Subscribers, and who has had which issue
@@ -71,12 +74,14 @@ src/
   styles/
     modernist.css     Design system, vendored — see note below
     site.css          Page composition
+    home.css          The homepage, which has a look of its own
 scripts/
   send-newsletter.mjs Sends one issue to the confirmed list (SMTP path)
   mailerlite-sync.mjs Hands the existing SQLite list to MailerLite, once
   mailerlite-check.mjs Proves the key works and prints the group ids
   delete-expired.mjs  The deletion half of the nightly job
   build-og-images.mjs Makes the share cards in public/og/
+  build-home-images.mjs  Cuts the homepage's photographs to size
   check-*.mjs         What CI checks in a build: sitemaps, share cards, the CSP
 deploy/
   Caddyfile           Static + reverse proxy + headers
@@ -147,7 +152,7 @@ Steps 1–6 are in the MailerLite dashboard, 7–9 on the server.
    group". The site stops sending its own welcome mail as soon as the key is set, so this
    automation *is* the welcome from then on.
 6. **Add a "Signup source" custom field** (Subscribers → Fields, type text, key
-   `signup_source`). Signups carry the form they came from — `home-hero`, `newsletter-footer`,
+   `signup_source`). Signups carry the form they came from — `home`, `newsletter-footer`,
    `post-basic-seo-on-page` — which is what segments are built from later. It cannot be
    called `source`: MailerLite reserves that for its own "added via" attribute, which says
    `api` for every contact this site pushes and answers nothing useful. A missing field
@@ -315,8 +320,9 @@ after the last contact, and nothing here can reach them.
 Everything routine is Markdown in `src/content/`. Adding a post means adding a file — the
 blog index, homepage list, sitemap and RSS feed all pick it up.
 
-The projects are `PROJECTS` in `src/lib/site.ts`: the homepage, `/projects/`, the footer and
-`llms.txt` all read it. Every "Book a call" button reads `BOOKING`, in the same file.
+The projects are `PROJECTS` in `src/lib/site.ts`: `/projects/`, `/about/`, the footer and
+`llms.txt` all read it. The homepage introduces the two companies in a line each, from
+`COMPANIES`. Every "Book a call" button reads `BOOKING`. Both are in the same file.
 
 ```md
 ---
@@ -327,6 +333,25 @@ tags: ["SEO"]
 draft: false
 ---
 ```
+
+### What the homepage shows
+
+"Latest articles" is the four newest posts, the newest one large. A post can say otherwise
+in its front matter, and every line of this is optional:
+
+```md
+home:
+  featured: true                # the large one, whatever its date
+  hide: true                    # not on the homepage; still on /blog/ and everywhere else
+  title: "A shorter title"      # for the homepage only
+  category: "Technical SEO"     # the red line above the title; otherwise the last tag
+  image: "website-images"       # a photograph in src/assets/home/, without .webp
+  imageAlt: "What it shows"     # required with image
+```
+
+For a new photograph, put a `.webp` in `src/assets/home/`, at least 1200px wide if it might
+be the large one, then run `npm run home:images` and commit what it makes. A post without
+one shows its own `image`, and a post with neither gets a plain warm panel.
 
 ## Deploying
 
@@ -486,4 +511,8 @@ Type tokens are repointed at the self-hosted font in `site.css`:
 ```
 
 Colour, type and spacing all come from `var(--…)` tokens. Retuning the `:root` block in
-`modernist.css` moves the whole site at once.
+`modernist.css` moves every page but the homepage at once.
+
+The homepage has its own design: `home.css`, its own header and footer, and Archivo at every
+weight instead of the three the other pages use. Each rule in `home.css` starts with `.home`,
+the class `Base.astro` puts on that page's `<body>`, so nothing in it reaches another page.

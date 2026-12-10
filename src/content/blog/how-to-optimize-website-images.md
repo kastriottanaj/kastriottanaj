@@ -7,6 +7,11 @@ pubDate: 2026-09-07
 tags: ["SEO", "Page speed"]
 image: "/assets/blog/how-to-optimize-website-images.webp"
 imageAlt: "An image editor converting a mountain lake photo to WebP, beside a compression slider"
+home:
+  title: "How to optimize website images"
+  category: "Technical SEO"
+  image: "website-images"
+  imageAlt: "A photo of a mountain open in an image editor on a laptop"
 draft: false
 ---
 

@@ -1,22 +1,17 @@
 ---
 import type { Project } from "../lib/site";
 
-/** One project: its picture, what it is, and where it lives. The homepage shows
-    Visifluent this way, and /projects/ shows all of them with more detail. */
+/** One project on /projects/: its picture, what it is, and where it lives. */
 interface Props {
   project: Project;
-  /** h3 under a section's heading, h2 straight under the page's h1. */
-  heading?: "h2" | "h3";
-  /** Adds what is in it, the other links, and the anchor. */
-  detailed?: boolean;
   /** For a picture that is in view as the page opens. */
   eager?: boolean;
 }
 
-const { project, heading: Heading = "h3", detailed = false, eager = false } = Astro.props;
+const { project, eager = false } = Astro.props;
 ---
 
-<article class="project" id={detailed ? project.id : undefined}>
+<article class="project" id={project.id}>
   <img
     src={project.image}
     alt={project.imageAlt}
@@ -27,19 +22,15 @@ const { project, heading: Heading = "h3", detailed = false, eager = false } = As
     decoding="async"
   />
   <header>
-    <Heading class="project__name">{project.name}</Heading>
+    <h2 class="project__name">{project.name}</h2>
     <p class="project__role">{project.role}</p>
   </header>
   <div class="project__copy">
     {project.tagline && <p class="project__tagline">{project.tagline}</p>}
     <p class="project__summary">{project.summary}</p>
-    {
-      detailed && (
-        <ul class="project__points">
-          {project.points.map((point) => <li>{point}</li>)}
-        </ul>
-      )
-    }
+    <ul class="project__points">
+      {project.points.map((point) => <li>{point}</li>)}
+    </ul>
   </div>
   <footer class="project__foot">
     <a class="btn btn-secondary btn--lg" href={project.href} target="_blank" rel="noopener">
@@ -48,15 +39,14 @@ const { project, heading: Heading = "h3", detailed = false, eager = false } = As
       <span class="sr-only"> (opens in a new tab)</span>
     </a>
     {
-      detailed &&
-        project.links.map((link) => (
-          <a class="home-link" href={link.href} target="_blank" rel="noopener">
-            {link.label}
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
-            {/* "Pricing" is on this page twice, so say whose. */}
-            <span class="sr-only"> at {new URL(link.href).hostname} (opens in a new tab)</span>
-          </a>
-        ))
+      project.links.map((link) => (
+        <a class="home-link" href={link.href} target="_blank" rel="noopener">
+          {link.label}
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-up-right" /></svg>
+          {/* "Pricing" is on this page twice, so say whose. */}
+          <span class="sr-only"> at {new URL(link.href).hostname} (opens in a new tab)</span>
+        </a>
+      ))
     }
   </footer>
 </article>

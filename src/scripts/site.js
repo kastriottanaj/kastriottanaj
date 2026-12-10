@@ -120,17 +120,20 @@
   }
 
   /* ── Mobile navigation ─────────────────────────────────────────────────── */
-  const toggle = document.querySelector(".nav__toggle");
+  /* The homepage has a header of its own (HomeHeader.astro). In both, the button is
+     the one that controls #nav-menu. */
+  const toggle = document.querySelector('[aria-controls="nav-menu"]');
   const menu = document.getElementById("nav-menu");
 
   if (toggle && menu) {
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
     const setMenu = (open) => {
       menu.dataset.open = String(open);
       toggle.setAttribute("aria-expanded", String(open));
     };
 
     toggle.addEventListener("click", () => {
-      setMenu(toggle.getAttribute("aria-expanded") !== "true");
+      setMenu(!isOpen());
     });
 
     // Tapping a link closes the panel; Escape does too.
@@ -138,17 +141,27 @@
       if (e.target.closest("a")) setMenu(false);
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      if (e.key === "Escape" && isOpen()) {
         setMenu(false);
         toggle.focus();
       }
     });
 
-    // Leaving the narrow breakpoint clears the toggled state. Keep in step with
-    // the nav collapse media query in site.css.
-    window.matchMedia("(min-width: 1001px)").addEventListener("change", (e) => {
-      if (e.matches) setMenu(false);
+    // A window wide enough to hide the button shows the links anyway, so clear the
+    // toggled state. Each header's own media query decides where that is.
+    window.addEventListener("resize", () => {
+      if (isOpen() && !toggle.offsetWidth) setMenu(false);
     });
+
+    // The homepage's panel lies over the page instead of pushing it down, so moving
+    // on to anything else puts it away.
+    if (menu.hasAttribute("data-overlay")) {
+      const leave = (e) => {
+        if (isOpen() && !menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
+      };
+      document.addEventListener("pointerdown", leave);
+      document.addEventListener("focusin", leave);
+    }
   }
 
   /* ── Newsletter subscribe ──────────────────────────────────────────────── */
@@ -237,7 +250,8 @@
       }
 
       const button = form.querySelector('button[type="submit"]');
-      const label = button.textContent;
+      // The nodes rather than the text: the homepage's button has an arrow in it.
+      const label = [...button.childNodes];
       button.disabled = true;
       button.textContent = "Sending…";
 
@@ -267,7 +281,7 @@
         track("CompleteRegistration", { content_name: "Newsletter" });
       } catch (error) {
         button.disabled = false;
-        button.textContent = label;
+        button.replaceChildren(...label);
         // A token is good for one try, so the next one needs a new one.
         const widget = form.querySelector(".cf-turnstile");
         if (widget) window.turnstile?.reset(widget);

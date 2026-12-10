@@ -1,0 +1,745 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   The homepage.
+
+   Built to the approved prototype, whose sizes these are: nearly all of them scale
+   with the window between two limits, so they are literal here rather than taken
+   from the system's spacing scale.
+
+   Every rule starts at .home, the class Base.astro puts on <body>. That keeps the
+   look to this page, and it is also what makes the rules win: Astro puts a page's
+   stylesheet ahead of modernist.css and site.css, so one class alone would lose to
+   theirs.
+
+   Two steps: under 700px everything stacks and the links fold into a panel, and
+   700–840px is the two-column layout at its tightest.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.home {
+  /* The system's own tokens, so the shared parts (cookie banner, sign-up form, skip
+     link) follow this page's palette without rules of their own. */
+  --color-bg: #faf9f8;
+  --color-text: #1c1918;
+  --color-accent: #ce2a0c;
+  --color-accent-600: #ac1d05;
+  --font-heading: var(--font-archivo-variable), Arial, sans-serif;
+  --font-body: var(--font-heading);
+  --gutter: clamp(22px, 10vw - 51px, 96px);
+
+  --home-dark: #211d1c;
+  /* The photograph's left edge, which the hero carries on from. */
+  --home-hero: #1a1615;
+  /* Punctuation only: too light behind white text, and for small type. */
+  --home-hot: #ed3918;
+
+  --home-small: clamp(0.875rem, 1.8vw, 1rem);
+  --home-button: clamp(1rem, 1.54vw, 1.1875rem);
+  --home-gap: clamp(52px, 7.3vw, 92px);
+
+  min-width: 300px;
+  font-size: 1rem;
+  line-height: normal;
+  letter-spacing: -0.018em;
+  text-wrap: wrap;
+  font-synthesis: none;
+}
+
+.home :focus-visible { outline: 3px solid #1967cb; outline-offset: 5px; }
+.home :is(.home-hero, .home-newsletter) :focus-visible { outline-color: #ffc078; }
+.home ::selection { background: #af220c; color: #fff; }
+/* This header scrolls away, so a section can land at the very top. */
+.home section[id] { scroll-margin-top: 0; }
+
+.home .home-wrap {
+  width: min(100% - 2 * var(--gutter), 1220px);
+  margin-inline: auto;
+}
+
+/* ── Shared pieces ───────────────────────────────────────────────────────── */
+
+.home .home-title {
+  margin: 0;
+  font-size: clamp(2.95rem, 7.42vw, 4.625rem);
+  font-weight: 870;
+  line-height: 1.03;
+  letter-spacing: -0.041em;
+  word-spacing: 0.023em;
+}
+
+/* The round red full stop. Archivo's is square, so this one is drawn: the character
+   stays in the text, for copying and for screen readers, behind a circle that sits
+   a hair under the baseline as a round stop does. */
+.home .dot {
+  display: inline-block;
+  width: 0.232em;
+  height: 0.232em;
+  margin: 0 0.037em -0.0136em 0.1em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--home-hot);
+  color: transparent;
+  line-height: 1;
+  forced-color-adjust: none;
+}
+
+.home .glyph {
+  flex: none;
+  width: 1.02em;
+  height: 1.02em;
+  fill: currentColor;
+  transition: transform 0.2s;
+}
+
+/* Not the cookie banner's buttons, which keep the system's size. */
+.home :where(.masthead, main) .btn {
+  gap: 0.33em;
+  min-height: 44px;
+  padding: 0.76em 1em;
+  border: 0;
+  font-size: var(--home-button);
+  font-weight: 770;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  transition: background-color 0.18s;
+}
+.home .btn-primary { color: #fff; }
+
+.home .text-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.33em;
+  padding-block: 0.1em 0.17em;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font-size: var(--home-button);
+  font-weight: 710;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+
+/* A photograph in a box of the layout's choosing. The ground shows while the picture
+   loads, and on its own when a post has none: the hero's glow, without the hero. */
+.home .home-photo {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 72% 38%, #b93c10, #4d2012 46%, var(--home-hero) 82%);
+}
+.home .home-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.19, 0.67, 0.38, 1);
+}
+
+/* A card whose one link covers all of it. The card shows the focus ring. The z-index
+   keeps the link above an arrow that moves on hover, which would take the click. */
+.home :is(.story, .company) { position: relative; isolation: isolate; }
+.home .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+@supports selector(:has(a)) {
+  .home .card-link:focus-visible { outline: none; }
+  .home :is(.story, .company):has(.card-link:focus-visible) {
+    outline: 3px solid #1967cb;
+    outline-offset: 5px;
+  }
+}
+
+/* However small a link looks, it takes a tap anywhere in a 44px square. */
+.home :is(.masthead a, .home-hero .text-link, .home-articles__head .text-link, .home-footer__links :is(a, button)) {
+  position: relative;
+}
+.home :is(.masthead a, .home-hero .text-link, .home-articles__head .text-link, .home-footer__links :is(a, button))::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+.home .masthead { position: relative; z-index: 3; }
+.home .masthead__inner {
+  --nav-gap: clamp(22px, 3.25vw, 44px);
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  min-height: clamp(60px, 7.6vw, 80px);
+  font-size: var(--home-small);
+  font-weight: 690;
+}
+.home .masthead__name {
+  margin-right: auto;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  font-weight: 855;
+  letter-spacing: -0.037em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home .masthead__links {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home .masthead__links a {
+  display: block;
+  padding-block: 0.7em;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+.home .masthead .masthead__cta {
+  min-height: 36px;
+  padding: 0.73em 0.98em;
+  font-size: var(--home-small);
+  font-weight: 720;
+  white-space: nowrap;
+}
+.home .masthead__toggle { display: none; }
+
+/* ── Hero ────────────────────────────────────────────────────────────────── */
+
+.home .home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: min(76vw, max(52vw, 95svh - 78px), 860px);
+  background: var(--home-hero);
+  color: #fff;
+}
+/* As tall as the hero, and against the right edge. Its left side is as dark as
+   --home-hero, give or take a shade, and the mask takes care of the shade: no edge
+   shows where it starts. Where a scrollbar takes some of the width, `cover` trims
+   that side rather than leave a strip above the picture.
+   Its shape is spelled out because the smaller files can only come close to it, and
+   the page would sit a pixel higher or lower depending on which one was loaded. */
+.home .home-hero__photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: 1439 / 1093;
+  object-fit: cover;
+  object-position: right bottom;
+  mask-image: linear-gradient(to right, transparent, #000 20%);
+}
+.home .home-hero__copy { padding: 5.4vw 0 6.4vw clamp(0px, 38px - 3.6vw, 14px); }
+.home .home-hero__byline {
+  display: flex;
+  align-items: center;
+  column-gap: 1.08em;
+  margin: 0;
+  font-size: clamp(0.875rem, 1.55vw, 1.125rem);
+  font-weight: 620;
+  line-height: 1.24;
+}
+.home .home-hero__title {
+  max-width: 6.2em;
+  margin: 0.28em 0 0.305em -0.024em;
+  font-size: clamp(4rem, 9.6vw, 7.125rem);
+  font-weight: 870;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  word-spacing: 0.035em;
+}
+.home .home-hero__bio {
+  max-width: min(41.3vw, 19em);
+  margin: 0;
+  color: #faf9f8;
+  font-size: clamp(1.125rem, 2.63vw, 1.5rem);
+  font-weight: 445;
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.home .home-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 3.7vw, 42px);
+  margin-top: clamp(28px, 4.22vw, 44px);
+}
+.home main .home-hero__read { padding: 0.78em 1.06em; background: #fff; color: #171413; }
+.home .home-hero .text-link { align-self: center; font-weight: 630; }
+
+/* ── Latest articles ─────────────────────────────────────────────────────── */
+
+.home .home-articles { padding-block: var(--home-gap) calc(var(--home-gap) + 7px); }
+.home .home-articles__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: calc(var(--home-gap) - 1px);
+}
+.home .home-articles__head .text-link { align-self: center; }
+.home .home-articles__grid {
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  gap: clamp(20px, 2.88vw, 48px);
+}
+
+.home .story__category {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: clamp(0.9rem, 1.7vw, 1.0625rem);
+  font-weight: 700;
+  letter-spacing: -0.017em;
+}
+.home .story__title {
+  font-weight: 820;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.home .story__title a { color: inherit; text-decoration: none; }
+
+/* The large one is as tall as the rows beside it, and its photograph takes up
+   whatever height the words leave. */
+.home .story--lead { display: flex; flex-direction: column; }
+.home .story--lead .home-photo { flex: 1 0 auto; min-height: min(37vw, 470px); }
+.home .story--lead .home-photo img { object-position: center 54%; }
+.home .story--lead .story__text { margin-top: clamp(20px, 3vw, 30px); }
+.home .story--lead .story__title {
+  margin: 0.31em 0 0.54em;
+  font-size: clamp(1.7rem, 3.94vw, 2.75rem);
+  line-height: 1.13;
+}
+
+.home .home-articles__rows { --row-gap: clamp(20px, 3.34vw, 32px); }
+.home .story--row {
+  display: grid;
+  grid-template-columns: clamp(122px, 18.8vw, 188px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 2.35vw, 31px);
+}
+/* The rule is a border of the gap's own, so a row's link and its focus ring stop at
+   the row. */
+.home .story--row + .story--row { margin-top: calc(2 * var(--row-gap) + 1px); }
+.home .story--row + .story--row::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--row-gap) - 1px) 0 auto;
+  border-top: 1px solid #afaead;
+}
+.home .story--row .home-photo { aspect-ratio: 137 / 146; }
+.home .story--row .story__text { padding-bottom: 0.65em; }
+.home .story--row .story__title {
+  margin: 0.48em 0 0;
+  font-size: clamp(1.16rem, 2.73vw, 1.92rem);
+  line-height: 1.18;
+}
+.home .story__arrow {
+  width: clamp(20px, 2.85vw, 32px);
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--color-accent);
+}
+
+/* ── The companies ───────────────────────────────────────────────────────── */
+
+.home .home-companies {
+  padding-block: calc(var(--home-gap) - 6px) clamp(70px, 12.1vw, 140px);
+  border-top: 1px solid #9e9b9a;
+}
+.home .home-companies__lede {
+  margin: 0.9em 0 0;
+  font-size: clamp(1.16rem, 2.6vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.36;
+  letter-spacing: -0.022em;
+}
+.home .home-companies__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(22px, 3.4vw, 58px);
+  margin-top: clamp(38px, 6.08vw, 62px);
+}
+/* The picture gives way where "Marketing" beside its logo would not fit. */
+.home .company {
+  display: grid;
+  grid-template-columns: min(53%, 274px, 100% - 2.15vw - min(19.3vw, 208px)) minmax(0, 1fr);
+  gap: clamp(14px, 2.15vw, 32px);
+}
+.home .company .home-photo { align-self: center; aspect-ratio: 173 / 178; }
+.home .company__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 0.6em 1.4em;
+}
+.home .company__name {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55em;
+  margin: 0;
+  font-size: clamp(1.22rem, 2.78vw, 1.875rem);
+  font-weight: 820;
+  line-height: 1.13;
+  letter-spacing: -0.034em;
+}
+.home .company__name img { flex: none; width: 1.52em; height: 1.52em; margin-top: -0.16em; }
+.home .company__description {
+  margin: 0.96em 0 1.28em;
+  font-size: clamp(0.9rem, 1.75vw, 1.1875rem);
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+}
+.home .company .text-link {
+  gap: 0.21em;
+  margin-top: auto;
+  font-size: clamp(0.86rem, 1.58vw, 1.125rem);
+}
+
+/* ── Newsletter ──────────────────────────────────────────────────────────── */
+
+.home .home-newsletter { background: var(--home-dark); color: #fff; }
+/* 39%, or as wide as "SEO notes from" where that is more, so it stays on one line. */
+.home .home-newsletter__inner {
+  display: grid;
+  grid-template-columns: minmax(39%, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(50px, 7.05vw, 92px);
+}
+.home .home-newsletter__title {
+  margin: 0;
+  font-size: clamp(2rem, 4.55vw, 3.75rem);
+  font-weight: 870;
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  word-spacing: 0.023em;
+}
+.home .home-newsletter__lede {
+  margin: 0.85em 0 0;
+  font-size: clamp(1rem, 1.77vw, 1.25rem);
+  line-height: 1.25;
+}
+
+/* NewsletterForm.astro, dressed for this page: the field and its button stay on one
+   row at every width, and the placeholder stands in for the visible label. */
+.home .newsletter__form { grid-template-columns: minmax(0, 1fr) auto; max-width: none; }
+.home .newsletter__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.home .newsletter__input {
+  min-height: 0;
+  padding: 0.8em 1em;
+  border: 0;
+  background: #fff;
+  font-size: clamp(1rem, 1.44vw, 1.125rem);
+  letter-spacing: inherit;
+}
+.home .newsletter__input::placeholder { color: #727070; opacity: 1; }
+.home .newsletter__input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--home-hot); }
+.home main .newsletter__submit {
+  /* Holds "Subscribe →", so the row keeps still while it says "Sending…". */
+  min-width: 8.1em;
+  margin-top: 0;
+  white-space: nowrap;
+}
+.home .btn:disabled { opacity: 0.7; }
+.home .field__error {
+  margin: 0.85em 0 0;
+  color: #ffbaaa;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.home .newsletter__note {
+  max-width: none;
+  color: #c9c4c2;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.home .newsletter__status {
+  max-width: none;
+  margin-top: 0;
+  background: #fff;
+  color: var(--color-text);
+}
+.home .newsletter__form:not([hidden]) ~ .newsletter__status { margin-top: 18px; }
+.home .newsletter__status--error { background: #ffe0d9; color: #4d170e; }
+.home .newsletter__status-title { font-size: 1.1875rem; font-weight: 820; letter-spacing: -0.025em; }
+.home .newsletter__status-body { font-size: 1rem; line-height: 1.45; opacity: 1; }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.home .home-footer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 4px;
+  padding-block: clamp(28px, 4vw, 54px) clamp(24px, 3vw, 40px);
+  font-size: var(--home-small);
+  font-weight: 590;
+}
+.home .home-footer__copy { margin: 0; }
+.home .home-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(21px, 3.42vw, 42px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home .home-footer__links :is(a, button) {
+  display: block;
+  padding: 0.7em 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s;
+}
+.home .home-footer__legal {
+  grid-column: 1 / -1;
+  color: #66605d;
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+.home .home-footer__legal .home-footer__links { column-gap: 22px; }
+
+/* ── Hover ───────────────────────────────────────────────────────────────── */
+
+@media (hover: hover) {
+  .home main .home-hero__read:hover { background: #f5e5db; }
+  .home .home-hero .text-link:hover { color: #ffc4b1; }
+  .home :is(.masthead__links, .home-footer) :is(a, button):hover,
+  .home .home-articles__head .text-link:hover,
+  .home .story--lead:hover .text-link,
+  .home .company:hover .text-link { color: var(--color-accent); }
+
+  .home :is(.story, .company):hover .home-photo img { transform: scale(1.035); }
+
+  .home .story:hover .glyph,
+  .home .home-articles__head .text-link:hover .glyph,
+  .home .newsletter__submit:hover .glyph { transform: translateX(3px); }
+  .home .company:hover .glyph,
+  .home .home-hero .text-link:hover .glyph { transform: translate(2px, -2px); }
+  .home :is(.masthead__cta, .home-hero__read):hover .glyph { transform: translateY(2px); }
+}
+
+/* ── Widths ──────────────────────────────────────────────────────────────── */
+
+@media (min-width: 1600px) {
+  .home .home-hero { min-height: max(860px, 50vw); }
+  .home .home-hero__copy { width: min(82%, 1580px); }
+  .home .home-hero__title { font-size: min(8.6vw, 9rem); }
+  .home .home-hero__bio { font-size: min(1.7vw, 1.8rem); }
+}
+
+/* A few pixels of the gap before the arrow, or "How to optimize" breaks in two. */
+@media (min-width: 841px) and (max-width: 1100px) {
+  .home .story--row .story__title { margin-right: -0.4em; }
+}
+
+@media (min-width: 700px) and (max-width: 840px) {
+  .home .home-hero { min-height: 76vw; }
+  .home :is(.masthead__inner, .home-companies__grid, .home-newsletter__inner, .home-footer) { padding-inline: 4px; }
+  .home .masthead__name { font-size: 1.3rem; }
+  .home .masthead .masthead__cta { padding-inline: 0.8em; }
+  .home .home-articles__head { margin-bottom: calc(var(--home-gap) + 1px); }
+  .home .story--lead .home-photo { min-height: 54vw; }
+  .home .story--lead .story__title { font-size: 4.03vw; }
+  .home .story--row { column-gap: 0; }
+  .home .story--row .story__text { padding: 0 3px 0.95em 2.35vw; }
+  .home .story__arrow { margin-bottom: 0.65em; }
+  .home .company { grid-template-columns: min(53%, 100% - 22.4vw) minmax(0, 1fr); }
+  .home .company__name { letter-spacing: -0.045em; }
+  .home .company .text-link { font-size: min(1.79vw, 0.92rem); }
+  .home main .newsletter__submit { font-size: 0.94rem; }
+}
+
+@media (max-width: 699px) {
+  .home {
+    --gutter: clamp(16px, 5.12vw, 30px);
+    --home-button: clamp(0.94rem, 4.06vw, 1.06rem);
+    --home-gap: clamp(38px, 9.6vw, 52px);
+  }
+  .home .home-title { font-size: clamp(2rem, 8.8vw, 3.25rem); }
+
+  .home .masthead__inner { gap: clamp(6px, 2.5vw, 20px); min-height: 64px; }
+  .home .masthead__name { font-size: clamp(1rem, 4.96vw, 1.35rem); }
+  .home .masthead .masthead__cta {
+    min-height: 38px;
+    padding-inline: 0.85em;
+    font-size: clamp(0.79rem, 3.6vw, 0.96rem);
+  }
+  .home .masthead__toggle {
+    order: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -9px 0 -1px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .home .masthead__toggle .glyph {
+    grid-area: 1 / 1;
+    width: 26px;
+    height: 26px;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+  .home .masthead__toggle[aria-expanded="false"] .glyph:nth-child(2),
+  .home .masthead__toggle[aria-expanded="true"] .glyph:nth-child(1) {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.8);
+  }
+
+  /* Closed, the panel is invisible rather than gone: that takes its links out of the
+     tab order just the same, and leaves something to animate. */
+  .home .masthead__links {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: block;
+    padding: 4px var(--gutter) 14px;
+    background: var(--color-bg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+  }
+  .home .masthead__links[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .home .masthead__links a { padding: 16px 0; border-top: 1px solid #c9c6c4; font-size: 1.12rem; }
+
+  /* The name goes on the dark half of the photograph, and everything else under it,
+     clear of the face and the hand. */
+  .home .home-hero { grid-template-columns: 100%; align-items: stretch; min-height: 0; }
+  .home .home-hero__photo { position: static; grid-area: 1 / 1; width: 100%; height: auto; }
+  .home .home-hero__copy { display: contents; }
+  .home .home-hero__name { grid-area: 1 / 1; align-self: center; padding: 0 0 4vw var(--gutter); }
+  .home .home-hero__byline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2em;
+    font-size: clamp(0.75rem, 3.2vw, 1rem);
+  }
+  .home .home-hero__byline span:last-child { font-weight: 460; }
+  .home .home-hero__slash { display: none; }
+  .home .home-hero__title {
+    max-width: 3.9em;
+    margin: 0.43em 0 0 -0.02em;
+    font-size: 10.1vw;
+    line-height: 0.97;
+  }
+  .home .home-hero__more { padding: clamp(21px, 5.8vw, 34px) var(--gutter) clamp(31px, 8vw, 48px); }
+  .home .home-hero__bio { max-width: 26em; font-size: clamp(1.045rem, 4.5vw, 1.34rem); line-height: 1.43; }
+  .home .home-hero__actions { gap: clamp(17px, 5vw, 32px); margin-top: 1.45rem; }
+  .home .home-hero .text-link {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    text-decoration: underline 1px;
+    text-underline-offset: 0.37em;
+  }
+
+  .home .home-articles { padding-bottom: var(--home-gap); }
+  .home .home-articles__head { flex-wrap: wrap; gap: 9px; margin-bottom: 26px; }
+  .home .home-articles__head .home-title { font-size: min(7.7vw, 3.25rem); }
+  .home .home-articles__head .text-link {
+    gap: 0.25em;
+    font-size: clamp(0.8125rem, 3.53vw, 1rem);
+    white-space: nowrap;
+  }
+  .home .home-articles__grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .home .story__category { font-size: clamp(0.84rem, 3.4vw, 0.94rem); }
+  .home .story--lead .home-photo { min-height: 0; aspect-ratio: 1.35; }
+  .home .story--lead .home-photo img { object-position: 47% 52%; }
+  .home .story--lead .story__text { margin-top: 18px; }
+  .home .story--lead .story__title { max-width: 13em; font-size: clamp(1.75rem, 7.6vw, 2.25rem); }
+  /* Stacked, the first row needs a rule above it too. */
+  .home .home-articles__rows {
+    --row-gap: clamp(17px, 4.55vw, 25px);
+    padding-top: var(--row-gap);
+    border-top: 1px solid #afaead;
+  }
+  .home .story--row {
+    grid-template-columns: 29% minmax(0, 1fr) auto;
+    column-gap: clamp(12px, 4vw, 24px);
+  }
+  .home .story--row .home-photo { aspect-ratio: 1; }
+  .home .story--row .story__text { padding: 0; }
+  .home .story--row .story__title {
+    margin-top: 0.33em;
+    font-size: clamp(1.1rem, 4.9vw, 1.57rem);
+  }
+
+  .home .home-companies { padding-block: var(--home-gap) calc(var(--home-gap) + 0.75em); }
+  .home .home-companies__lede { margin-top: 0.72em; font-size: clamp(1rem, 4vw, 1.24rem); }
+  .home .home-companies__grid { grid-template-columns: minmax(0, 1fr); gap: 29px; margin-top: 28px; }
+  .home .company { grid-template-columns: 41% minmax(0, 1fr); gap: 4.6vw; }
+  .home .company .home-photo { aspect-ratio: 0.94; }
+  .home .company__text { justify-content: center; padding: 0.23em 0; }
+  .home .company__name { gap: 0.45em; font-size: clamp(1.14rem, 5vw, 1.62rem); }
+  .home .company__description { margin-block: 0.72em 0.93em; font-size: clamp(0.9rem, 3.7vw, 1.1rem); line-height: 1.35; }
+  .home .company .text-link { margin-top: 0; font-size: clamp(0.885rem, 3.65vw, 1.07rem); }
+
+  .home .home-newsletter__inner { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 42px 46px; }
+  .home .home-newsletter__title { font-size: clamp(1.9rem, 8vw, 2.5rem); line-height: 1.08; text-wrap: balance; }
+  .home .home-newsletter__lede { margin-top: 0.62em; font-size: 1.05rem; }
+  .home .newsletter__form { column-gap: 7px; }
+  .home .newsletter__input { padding-inline: 0.8em; }
+  .home main .newsletter__submit { min-width: 7.75em; padding-inline: 0.82em; font-size: 0.95rem; }
+
+  .home .home-footer { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding-block: 22px 32px; }
+  .home .home-footer__copy { order: 3; margin-top: 14px; }
+  .home .home-footer__links { column-gap: 26px; }
+  .home .home-footer__links :is(a, button) { padding-block: 13px; }
+}
+
+@media (max-width: 375px) {
+  .home .home-hero__actions { gap: 15px; }
+  .home main .home-hero__read { padding-inline: 0.71em; }
+  .home .home-articles__head .home-title { font-size: 7.45vw; }
+  .home .home-articles__head .text-link { font-size: 0.78rem; }
+  .home .story--row { grid-template-columns: 26% minmax(0, 1fr) auto; column-gap: 10px; }
+  .home .story__arrow { width: 17px; }
+  .home .company { grid-template-columns: 38% minmax(0, 1fr); gap: 12px; }
+  .home .company .text-link { font-size: 0.84rem; }
+  .home .newsletter__input { padding-inline: 0.62em; }
+  .home main .newsletter__submit { min-width: 7.4em; padding-inline: 0.65em; font-size: 0.875rem; }
+}
+
+/* Without scripts nothing can open the panel, so the links get a row of their own. */
+@media (max-width: 699px) and (scripting: none) {
+  .home .masthead__toggle { display: none; }
+  .home .masthead__inner { flex-wrap: wrap; row-gap: 0; padding-top: 10px; }
+  .home .masthead__links {
+    position: static;
+    order: 3;
+    display: flex;
+    gap: 26px;
+    width: 100%;
+    padding: 0;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .home .masthead__links a { border: 0; font-size: 1rem; }
+}

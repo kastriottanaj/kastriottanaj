@@ -9,6 +9,10 @@ image: "/assets/blog/local-seo-checklist-for-service-businesses.webp"
 imageAlt: "A phone showing a bakery's Google Business Profile, held up in front of the bakery itself"
 cluster: "seo-bootcamp"
 related: ["automating-client-reporting-with-python", "seo-and-geo"]
+home:
+  category: "Local SEO"
+  image: "local-seo"
+  imageAlt: "A restaurant front with lit windows on a quiet street"
 ---
 
 Most local SEO advice is a list of eighty things. In practice a small number of them

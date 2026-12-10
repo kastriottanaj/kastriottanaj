@@ -7,6 +7,10 @@ pubDate: 2026-11-12
 tags: ["SEO", "Local SEO", "AI search"]
 cluster: "seo-bootcamp"
 related: ["local-seo-checklist-for-service-businesses", "seo-and-geo"]
+home:
+  category: "AI search"
+  image: "chatgpt"
+  imageAlt: "A phone on a wooden desk with the ChatGPT logo on its screen"
 ---
 
 OpenAI has launched Businesses in ChatGPT, a beta that lets a business claim its profile in ChatGPT, prove the business is theirs, and correct the details in it. It went live on 10 November 2026 and runs through a new section of ChatGPT called Business Hub.

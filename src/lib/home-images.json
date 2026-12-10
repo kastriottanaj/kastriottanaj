@@ -1,0 +1,74 @@
+{
+  "chatgpt": {
+    "width": 960,
+    "height": 1232,
+    "widths": [
+      240,
+      400,
+      640,
+      960
+    ]
+  },
+  "kastriot-chess": {
+    "width": 1439,
+    "height": 1093,
+    "widths": [
+      240,
+      400,
+      640,
+      960,
+      1200,
+      1439
+    ]
+  },
+  "local-seo": {
+    "width": 768,
+    "height": 818,
+    "widths": [
+      240,
+      400,
+      640,
+      768
+    ]
+  },
+  "marketing-chains": {
+    "width": 864,
+    "height": 888,
+    "widths": [
+      240,
+      400,
+      640,
+      864
+    ]
+  },
+  "python": {
+    "width": 768,
+    "height": 824,
+    "widths": [
+      240,
+      400,
+      640,
+      768
+    ]
+  },
+  "visifluent": {
+    "width": 863,
+    "height": 888,
+    "widths": [
+      240,
+      400,
+      640,
+      863
+    ]
+  },
+  "website-images": {
+    "width": 768,
+    "height": 812,
+    "widths": [
+      240,
+      400,
+      640,
+      768
+    ]
+  }
+}

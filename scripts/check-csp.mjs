@@ -7,11 +7,10 @@
 // deploy/Caddyfile allows inline scripts by SHA-256 hash, because Caddy serves
 // the HTML from disk and cannot mint a nonce per response. That makes the
 // policy a snapshot of the inline scripts the build shipped on the day it was
-// written: change the Meta Pixel stub or the homepage video script — or let
-// Astro inline a hoisted script that used to be small enough to bundle — and the
-// hash in the header no longer matches. Under an
-// enforced policy the browser refuses the script and nothing visibly breaks:
-// analytics simply stop.
+// written: change the Meta Pixel stub or the Turnstile loader — or let Astro
+// inline a hoisted script that used to be bundled — and the hash in the header no
+// longer matches. Under an enforced policy the browser refuses the script and
+// nothing visibly breaks: analytics simply stop.
 //
 // So, as with the sitemap check, assert the invariant against what was built:
 // every inline script in dist has its hash in script-src, every external script

@@ -38,6 +38,29 @@ const blog = defineCollection({
      * until it ships, so a cluster can be scaffolded before it is written.
      */
     related: z.array(z.string()).default([]),
+    /**
+     * How the post looks under "Latest articles" on the homepage, and nowhere
+     * else. Everything is optional: a new post appears there on its own, newest
+     * first, under its own title, last tag and picture.
+     */
+    home: z
+      .object({
+        /** Holds the large spot for this post, however many newer ones follow. */
+        featured: z.boolean().default(false),
+        /** Leaves the post out of the section. */
+        hide: z.boolean().default(false),
+        /** A shorter headline. The post keeps its own. */
+        title: z.string().optional(),
+        /** The red label. Without one it is the post's last tag. */
+        category: z.string().optional(),
+        /** A photograph from src/assets/home/, by name and without the extension
+            (see scripts/build-home-images.mjs). Without one it is `image`. */
+        image: z.string().optional(),
+        /** Required alongside it, as `imageAlt` is alongside `image`. */
+        imageAlt: z.string().optional(),
+      })
+      .refine((home) => !home.image || home.imageAlt, "home.image needs a home.imageAlt")
+      .prefault({}),
     draft: z.boolean().default(false),
   }),
 });

@@ -29,6 +29,19 @@ export default defineConfig({
       subsets: ["latin"],
       fallbacks: ["system-ui", "sans-serif"],
     },
+    // The homepage's headings sit between those weights (870, 820, 770…). Google
+    // sends one variable file either way, so this is the same download, declared
+    // for its whole range. It is separate because the other pages' 500s and 700s
+    // are drawn at the nearest of the three, and would all shift.
+    {
+      name: "Archivo",
+      cssVariable: "--font-archivo-variable",
+      provider: fontProviders.google(),
+      weights: ["100 900"],
+      styles: ["normal"],
+      subsets: ["latin"],
+      fallbacks: ["Arial", "sans-serif"],
+    },
   ],
 
   build: {

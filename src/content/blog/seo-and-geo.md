@@ -9,6 +9,8 @@ image: "/assets/blog/seo-and-geo.webp"
 imageAlt: "SEO and GEO"
 cluster: "seo-bootcamp"
 related: ["why-seo-changed-with-ai-overviews", "local-seo-checklist-for-service-businesses"]
+home:
+  hide: true
 draft: false
 ---
 

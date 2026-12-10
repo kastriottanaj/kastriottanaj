@@ -151,100 +151,7 @@ section[id], main[id] { scroll-margin-top: 76px; }
 .nav__external { display: inline-flex; align-items: center; gap: 3px; }
 .nav__arrow { width: 14px; height: 14px; stroke-width: 2.25; }
 
-/* ── Ink bands ───────────────────────────────────────────────────────────── */
-/* The homepage opens and closes on ink: the hero, and the sign-up at its foot.
-   Whatever sits on one takes its colours from here. */
-.on-dark { background: var(--color-text); color: var(--color-bg); }
-/* The brand red is under 3:1 against the ink, so focus rings go light there. */
-.on-dark :focus-visible { outline-color: var(--color-bg); }
-.on-dark .input { background: var(--color-bg); border-color: var(--color-bg); }
-.on-dark .input:focus-visible { outline-offset: 3px; }
-.on-dark .newsletter__label,
-.on-dark .newsletter__lede,
-.on-dark .newsletter__note { color: color-mix(in srgb, var(--color-bg) 76%, transparent); }
-.on-dark .field__error { color: var(--color-accent-400); }
-.on-dark .newsletter__status:not(.newsletter__status--error) {
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-/* ── Home ────────────────────────────────────────────────────────────────── */
-/* One promise and one form, beside the person making it. */
-.home-hero { padding: 68px 0 80px; }
-.home-hero__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 64px;
-  align-items: center;
-}
-.home-hero__hello {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--color-bg) 80%, transparent);
-}
-.home-hero__title {
-  margin: 14px 0 0;
-  font-size: clamp(37px, 4.5vw, 56px);
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-/* accent-500, not the brand red: that one is too dark to read on the ink. */
-.home-hero__accent { color: var(--color-accent-500); }
-.home-hero__lede {
-  max-width: 48ch;
-  margin: 20px 0 0;
-  font-size: 17px;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--color-bg) 84%, transparent);
-}
-.home-hero .newsletter { margin-top: 28px; }
-.home-hero__talk { margin: 22px 0 0; font-size: 15px; }
-.home-hero__talk a { color: inherit; font-weight: 600; }
-.home-hero__talk a:hover { color: var(--color-accent-400); }
-
-/* The intro clip, shot 16:9 and shown whole, on the system's hard shadow. */
-.home-hero__figure { margin-right: 14px; box-shadow: 14px 14px 0 var(--color-accent); }
-.hero__figure--video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--color-neutral-900);
-}
-.hero__video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hero__sound {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  padding: 6px 12px;
-  border: var(--rule) solid rgba(255, 255, 255, 0.55);
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
-  font: inherit;
-  font-size: 12px;
-  line-height: 1;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-}
-.hero__sound:hover { background: rgba(0, 0, 0, 0.7); }
-.hero__sound:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__video,
-  .hero__sound { display: none; }
-  .hero__figure--video {
-    background: url("/video/kastriot-tanaj-poster.jpg") center / cover no-repeat;
-  }
-}
-
+/* ── Shared bits ─────────────────────────────────────────────────────────── */
 /* The actions and the line of small print on the newsletter's status pages. */
 .hero__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
 .hero__meta {
@@ -256,32 +163,7 @@ section[id], main[id] { scroll-margin-top: 76px; }
   color: color-mix(in srgb, var(--color-text) 65%, transparent);
 }
 
-/* The letter: who is writing, then what they have to say. */
-.home-letter {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 620px);
-  gap: 64px;
-  padding: 76px 0;
-}
-.home-letter__who img { width: 160px; height: 160px; }
-.home-letter__who p {
-  margin: 14px 0 0;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--color-text) 70%, transparent);
-}
-.home-letter__who strong {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 15px;
-  color: var(--color-text);
-}
-.home-letter__text p { margin: 0 0 16px; font-size: 17px; line-height: 1.7; }
-.home-letter__text p a { color: var(--color-accent-700); }
-.home-letter__text .home-section__title { margin-bottom: 18px; }
-.home-letter__text .home-link { margin-top: 6px; }
-
-/* A plain link with an arrow: at the head of a section, or beside a button. */
+/* A plain link with an arrow, beside a button. */
 .home-link {
   display: inline-flex;
   align-items: center;
@@ -298,58 +180,6 @@ section[id], main[id] { scroll-margin-top: 76px; }
 .home-link:hover { color: var(--color-accent-700); }
 .home-link .icon { transition: transform 0.15s ease; }
 .home-link:hover .icon { transform: translateX(2px); }
-
-.home-section {
-  padding: 64px 0;
-  border-top: var(--rule) solid var(--color-divider);
-}
-.home-section__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px 32px;
-  margin-bottom: 32px;
-}
-.home-section__title {
-  margin: 0;
-  font-size: clamp(28px, 3.2vw, 38px);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-/* The last word is the same form again, with its intro beside it. */
-.home-signup { padding: 68px 0 72px; }
-.home-signup .newsletter {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 64px;
-  padding: 0;
-  border-top: 0;
-}
-.home-signup .newsletter__intro { grid-row: 1 / span 4; margin: 0; }
-.home-signup .newsletter > :not(.newsletter__intro) { grid-column: 2; }
-.home-signup .newsletter__title {
-  font-size: clamp(28px, 3.2vw, 38px);
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  margin-bottom: 12px;
-}
-.home-signup .newsletter__lede { max-width: 46ch; font-size: 15.5px; }
-
-/* A card whose heading link is the whole card's link: the link's ::after is
-   stretched over the card, and the card draws the focus ring and the hover. */
-.card-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.card-link:focus-visible { outline: none; }
-.entry:has(.card-link:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-}
 
 /* ── Projects ────────────────────────────────────────────────────────────── */
 /* One project (ProjectRow.astro). It is its own size container: stacked when
@@ -428,80 +258,6 @@ section[id], main[id] { scroll-margin-top: 76px; }
   padding: 56px 0;
   border-top: var(--rule) solid var(--color-divider);
 }
-
-/* ── Writing ─────────────────────────────────────────────────────────────── */
-.entries {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: var(--rule) solid var(--color-divider);
-}
-.entries > li { border-bottom: var(--rule) solid var(--color-divider); }
-.entry {
-  position: relative;
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
-  column-gap: 24px;
-  padding: 18px 0;
-}
-.entry > img,
-.entry__blank {
-  grid-column: 1;
-  grid-row: 1 / 3;
-  align-self: center;
-  width: 132px;
-  height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
-}
-.entry__blank {
-  display: grid;
-  place-items: center;
-  background: var(--color-surface);
-  color: color-mix(in srgb, var(--color-text) 45%, transparent);
-}
-.entry > header { grid-column: 2; align-self: end; }
-/* Without a description the header has both rows to itself. */
-.entry:not(:has(> .entry__desc)) > header { grid-row: 1 / 3; align-self: center; }
-.entry__date {
-  margin: 0 0 4px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text) 65%, transparent);
-}
-.entry__title {
-  margin: 0;
-  font-size: 19px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.entry__title a { color: inherit; text-decoration: none; }
-.entry__desc {
-  grid-column: 2;
-  align-self: start;
-  margin: 6px 0 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.55;
-  color: color-mix(in srgb, var(--color-text) 70%, transparent);
-}
-.entry__arrow {
-  grid-column: 3;
-  grid-row: 1 / 3;
-  align-self: center;
-  color: var(--color-accent-700);
-  transition: transform 0.15s ease;
-}
-.entry:has(.card-link:hover) .entry__title a { color: var(--color-accent-700); }
-.entry:has(.card-link:hover) .entry__arrow { transform: translateX(3px); }
 
 /* ── Form parts ──────────────────────────────────────────────────────────
    The newsletter forms' error slot and honeypot. */
@@ -743,8 +499,8 @@ section[id], main[id] { scroll-margin-top: 76px; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    Inner pages — /blog/*, /about/, the newsletter and legal pages
-   The homepage is a sequence of ruled bands; inner pages are a heading, a
-   column of prose, and the same bands underneath. Same tokens throughout.
+   A heading, a column of prose, and ruled bands underneath. The homepage has a
+   look and a stylesheet of its own, home.css.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .breadcrumb {
@@ -856,25 +612,6 @@ section[id], main[id] { scroll-margin-top: 76px; }
 
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  /* The words and the form come first: on a phone the clip would fill the whole
-     first screen and push them below the fold. */
-  .home-hero { padding: 36px 0 52px; }
-  .home-hero__inner { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .home-hero__figure { margin-right: 8px; box-shadow: 8px 8px 0 var(--color-accent); }
-
-  .home-letter { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 48px 0; }
-  .home-letter__who { display: flex; align-items: center; gap: 16px; }
-  .home-letter__who img { width: 76px; height: 76px; }
-  .home-letter__who p { margin: 0; }
-
-  .home-section { padding: 48px 0; }
-  .home-section__head { margin-bottom: 24px; }
-
-  .home-signup { padding: 48px 0 52px; }
-  .home-signup .newsletter { grid-template-columns: minmax(0, 1fr); }
-  .home-signup .newsletter__intro { grid-row: auto; margin-bottom: 24px; }
-  .home-signup .newsletter > :not(.newsletter__intro) { grid-column: 1; }
-
   .project-list > .project { padding: 40px 0; }
 
   .footer__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -882,14 +619,6 @@ section[id], main[id] { scroll-margin-top: 76px; }
 }
 
 @media (max-width: 640px) {
-  .entry { grid-template-columns: 88px minmax(0, 1fr); column-gap: 16px; padding: 16px 0; }
-  .entry > img,
-  .entry__blank { width: 88px; }
-  .entry > header { grid-row: 1 / 3; align-self: center; }
-  .entry__desc,
-  .entry__arrow { display: none; }
-  .entry__title { font-size: 16.5px; }
-
   .footer__top { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
 }
 
