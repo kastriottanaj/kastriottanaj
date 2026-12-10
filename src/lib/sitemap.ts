@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { SITE } from "./site";
 
 export interface SitemapUrl {
@@ -28,10 +29,29 @@ const xml = (value: string) =>
 const absolute = (path: string) => new URL(path, SITE.url).href;
 const date = (value: Date) => value.toISOString();
 
-export function newest(dates: Date[]): Date | undefined {
-  return dates.length
-    ? new Date(Math.max(...dates.map((value) => value.valueOf())))
+export function newest(dates: (Date | undefined)[]): Date | undefined {
+  const known = dates.filter((value): value is Date => value !== undefined);
+  return known.length
+    ? new Date(Math.max(...known.map((value) => value.valueOf())))
     : undefined;
+}
+
+/**
+ * When any of these files last changed: the date of the newest commit that touched
+ * them. The server builds from a full clone, so this is the day the change went
+ * live. CI's shallow clone gives every file its one commit's date, which only the
+ * check build sees; with no git at all there is no date and no <lastmod>.
+ */
+export function committed(...paths: string[]): Date | undefined {
+  try {
+    const when = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...paths], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return when ? new Date(when) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 export function sitemapResponse(entries: SitemapUrl[]): Response {

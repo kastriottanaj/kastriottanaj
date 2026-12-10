@@ -6,9 +6,10 @@
 //
 // The collection sitemaps build themselves — sitemap-blog.xml and its siblings
 // call getCollection(), so a new .md under src/content/ is listed the moment it
-// exists. sitemap-pages.xml is different: it is a hand-written list. That is the
-// thing a new landing page gets forgotten in, and a page missing from the sitemap
-// is invisible in the one place it costs the most.
+// exists. sitemap-pages.xml is different: it is a hand-written list (pageUrls in
+// src/lib/sitemap-urls.ts). That is the thing a new landing page gets forgotten
+// in, and a page missing from the sitemap is invisible in the one place it costs
+// the most.
 //
 // So rather than guess which new pages belong in a sitemap, this asserts the
 // invariant against what was actually built: every page is either listed in a
@@ -84,7 +85,7 @@ for (const [route, html] of built) {
   problems.push(
     `  ${route}\n` +
       `      built and indexable, but in no sitemap.\n` +
-      `      Add it to src/pages/sitemap-pages.xml.ts, or mark the page noindex if it should not rank.`,
+      `      Add it to pageUrls in src/lib/sitemap-urls.ts, or mark the page noindex if it should not rank.`,
   );
 }
 
@@ -145,6 +146,27 @@ for (const file of [llms, llmsFull]) {
   }
 }
 
+// 5. Every picture a sitemap lists must be a file the build serves, and must
+//    appear on the page it is listed under. The paths are written into
+//    src/lib/sitemap-urls.ts by hand, so a page that changes its photograph
+//    would otherwise leave the old one listed.
+const builtFiles = new Set(files.map((f) => "/" + relative(dist, f).split(sep).join("/")));
+let pictures = 0;
+for (const file of sitemaps) {
+  for (const [, entry] of readFileSync(file, "utf8").matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+    const route = entry.match(/<loc>([^<]+)<\/loc>/)?.[1].replace(/^https?:\/\/[^/]+/, "");
+    for (const [, image] of entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)) {
+      const path = image.replace(/^https?:\/\/[^/]+/, "");
+      pictures++;
+      if (!builtFiles.has(path)) {
+        problems.push(`  ${path}\n      listed as a picture of ${route}, but the build has no such file.`);
+      } else if (!built.get(route)?.includes(path)) {
+        problems.push(`  ${path}\n      listed as a picture of ${route}, but that page does not show it.`);
+      }
+    }
+  }
+}
+
 if (problems.length > 0) {
   console.error(`\nsitemap check failed — ${problems.length} problem(s):\n`);
   console.error(problems.sort().join("\n"));
@@ -154,5 +176,5 @@ if (problems.length > 0) {
 
 const noindexed = [...built.values()].filter(isNoindex).length;
 console.log(
-  `sitemap check: ${built.size} pages — ${built.size - noindexed} in sitemaps and llms.txt, ${noindexed} noindex by design.`,
+  `sitemap check: ${built.size} pages — ${built.size - noindexed} in sitemaps and llms.txt, ${noindexed} noindex by design; ${pictures} pictures listed, each built and on its page.`,
 );

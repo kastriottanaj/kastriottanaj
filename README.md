@@ -58,6 +58,8 @@ src/
     home-posts.mjs    Which posts the homepage shows, and which one is large
     home-images.ts    The homepage's pictures, at every width they were cut to
     retired.ts        Where each retired page redirects to
+    sitemap-urls.ts   What each sitemap lists: every page, its date and its pictures
+    sitemap.ts        Writes the sitemap XML; dates a page by its files' last commit
     sqlite.mjs        The one database connection
     newsletter-store.mjs   Subscribers, and who has had which issue
     newsletter-opt-in.mjs  Who sends the confirmation mail, this box or MailerLite
