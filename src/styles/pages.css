@@ -440,6 +440,12 @@
 .inner .newsletter__form > .newsletter__input { box-sizing: content-box; flex: 1 1 9em; width: auto; min-width: 0; }
 .inner .newsletter__form > .newsletter__submit { flex: none; }
 
+/* The row gap is for a button that wraps. Under the row, the error and the spam
+   check's box (in production builds only) take it out of their own margins, which
+   keeps them where they sit on the homepage. */
+.inner .newsletter__form > .field__error { margin-top: calc(0.85em - 8px); }
+.inner .newsletter__form > .cf-turnstile { margin-top: 2px; }
+
 /* The sign-up in the opening is the band's form on the same dark ground. */
 .inner .page-hero .newsletter { margin-top: clamp(28px, 4.2vw, 44px); }
 
