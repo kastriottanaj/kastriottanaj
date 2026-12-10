@@ -1,20 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
 import { BOOKING, PROJECTS, SITE, SOCIALS, SOCIAL_URLS, VENTURES } from "../lib/site";
-import "../styles/about.css";
 
 const title = `${SITE.jobTitle} — ${SITE.name}`;
 const description =
   "About Kastriot Tanaj, SEO specialist and AI automation builder in Pristina: founder of Marketing Chains and of Visifluent, results from client work, and socials.";
 
 const heroImage = "/assets/about/kastriot-about-hero.webp";
-const portrait = "/assets/about/contact-kastriot-tanaj.webp";
 
-/** The capability strip under the hero. */
+/** The facts along the foot of the opening. A no-break space keeps each dot with the
+    word before it, so a narrow cell never starts a line with one. */
 const strip = [
   "5+ years in SEO",
   "Hands-on implementation",
-  "SEO · Automation · Web",
+  "SEO\u00a0· Automation\u00a0· Web",
   "Remote worldwide",
 ];
 
@@ -57,139 +56,122 @@ const schema = [
   ogType="profile"
   schema={schema}
 >
-  <div class="ab-page">
-    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
-    <section class="ab-hero" aria-labelledby="ab-title">
-      <div class="ab-hero__inner">
-        <div class="ab-hero__copy">
-          <p class="ab-kicker">About</p>
-          <h1 class="ab-hero__title" id="ab-title">
+  <section class="page-hero on-dark" aria-labelledby="ab-title">
+    <div class="wrap">
+      <div class="page-hero__inner">
+        <div>
+          <p class="kicker">About</p>
+          <h1 class="title title--long" id="ab-title">
             I'm Kastriot Tanaj — an SEO Specialist &amp; AI Automation Builder
           </h1>
-          <p class="ab-hero__lede">
+          <p class="lede">
             Based in Pristina, Kosovo and working remotely worldwide, I help businesses
             grow search visibility, win better leads and automate repetitive marketing work.
           </p>
-          <div class="ab-hero__actions">
+          <div class="actions">
             <a
-              class="ab-btn ab-btn--primary"
+              class="btn btn-light"
               href={BOOKING.href}
               target="_blank"
               rel="noopener"
               data-booking
               aria-label={`${BOOKING.label} with ${SITE.name} on ${BOOKING.via}`}
-            >{BOOKING.label}</a>
-            <a class="ab-btn ab-btn--ghost" href="/blog/">Read the blog</a>
+            >
+              {BOOKING.label}
+              <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+            </a>
+            <a class="text-link" href="/blog/">
+              Read the blog
+              <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+            </a>
           </div>
-          <p class="ab-hero__meta">
-            <svg class="ab-hero__pin" aria-hidden="true"><use href="#i-pin" /></svg>
-            <span>Based in Pristina · Working worldwide</span>
-          </p>
+          <p class="meta">Based in Pristina&nbsp;· Working worldwide</p>
         </div>
 
-        <div class="ab-hero__media">
+        <div class="photo">
           <img
-            class="ab-hero__photo"
             src={heroImage}
             width="1600"
             height="996"
             alt="Kastriot Tanaj at a desk, working on an SEO dashboard"
-            loading="eager"
-            decoding="async"
             fetchpriority="high"
+            decoding="async"
           />
-          <!-- The original headshot, uncropped: a square source in a square box,
-               so `cover` scales it without cutting anything off. -->
-          <div class="ab-portrait">
-            <img
-              class="ab-portrait__img"
-              src={portrait}
-              width="288"
-              height="288"
-              alt={`${SITE.name}, ${SITE.jobTitle}`}
-              loading="eager"
-              decoding="async"
-            />
-          </div>
         </div>
       </div>
-    </section>
 
-    <!-- ── Capability strip ─────────────────────────────────────────────── -->
-    <section class="ab-strip" aria-label="At a glance">
-      <ul class="ab-strip__list">
+      <ul class="facts" aria-label="At a glance">
         {strip.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" aria-labelledby="ab-building-title">
+      <h2 class="title title--section section__head" id="ab-building-title">What I'm building<span class="dot">.</span></h2>
+      <ul class="entries">
+        {
+          PROJECTS.map((project) => (
+            <li class="entry">
+              <div>
+                <h3 class="entry__title">
+                  <a class="card-link" href={project.href} target="_blank" rel="noopener">
+                    {project.name}
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </h3>
+                <p class="entry__text">{project.role}. {project.summary}</p>
+              </div>
+              <svg class="glyph entry__arrow" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+            </li>
+          ))
+        }
       </ul>
     </section>
 
-    <!-- ── What I'm building / Selected results ──────────────────────── -->
-    <div class="ab-wrap">
-      <section class="ab-grid" aria-label="What I'm building and selected results">
-        <div class="ab-cell">
-          <h2 class="ab-h2">What I'm building</h2>
-          <ul class="ab-do">
-            {
-              PROJECTS.map((project) => (
-                <li>
-                  <a href={project.href} target="_blank" rel="noopener">
-                    {project.name}
-                    <span class="ab-sr-only"> (opens in a new tab)</span>
-                  </a>
-                  <span>{project.role}. {project.summary}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+    <section class="section" aria-labelledby="ab-results-title">
+      <h2 class="title title--section section__head" id="ab-results-title">Selected results<span class="dot">.</span></h2>
+      <ul class="results">
+        {
+          results.map((r) => (
+            <li>
+              <p class="results__figure">
+                {r.from} <span aria-hidden="true">→</span>
+                <span class="sr-only">to</span> {r.to}
+              </p>
+              <p class="results__label">{r.label}</p>
+              <p class="results__client">{r.client}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="text-link" href={`${VENTURES.company.href}/case-studies`} target="_blank" rel="noopener">
+        Case studies at Marketing Chains
+        <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </section>
 
-        <div class="ab-cell">
-          <h2 class="ab-h2">Selected results</h2>
-          <ul class="ab-results">
-            {
-              results.map((r) => (
-                <li>
-                  <p class="ab-results__figure">
-                    {r.from} <span aria-hidden="true">→</span>
-                    <span class="ab-sr-only">to</span> {r.to}
-                  </p>
-                  <p class="ab-results__label">{r.label}</p>
-                  <p class="ab-results__client">{r.client}</p>
-                </li>
-              ))
-            }
-          </ul>
-          <a class="ab-link" href={`${VENTURES.company.href}/case-studies`} target="_blank" rel="noopener">
-            Case studies at Marketing Chains&nbsp;<span aria-hidden="true">↗</span>
-            <span class="ab-sr-only"> (opens in a new tab)</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- ── Follow along ───────────────────────────────────────────────── -->
-      <section class="ab-follow" aria-labelledby="ab-follow-title">
-        <div class="ab-follow__head">
-          <h2 class="ab-h2" id="ab-follow-title">Follow along</h2>
-          <p class="ab-body">
-            I post what I'm building and learning — SEO teardowns, automation
-            walkthroughs and the occasional behind-the-scenes.
-          </p>
-        </div>
-        <ul class="ab-follow__list">
-          {
-            SOCIALS.map((social) => (
-              <li>
-                <a href={social.href} target="_blank" rel="noopener">
-                  <svg class="icon icon-brand ab-follow__icon" aria-hidden="true">
-                    <use href={social.icon} />
-                  </svg>
-                  <span class="ab-follow__label">{social.label}</span>
-                  <span class="ab-follow__handle">{social.handle}</span>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
+    <section class="section" aria-labelledby="ab-follow-title">
+      <h2 class="title title--section" id="ab-follow-title">Follow along<span class="dot">.</span></h2>
+      <p class="section__lede">
+        I post what I'm building and learning — SEO teardowns, automation
+        walkthroughs and the occasional behind-the-scenes.
+      </p>
+      <ul class="socials">
+        {
+          SOCIALS.map((social) => (
+            <li>
+              <a href={social.href} target="_blank" rel="noopener">
+                <span class="socials__label">{social.label}</span>
+                <span class="socials__handle">{social.handle}</span>
+                <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-up-right" /></svg>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </div>
 </Base>

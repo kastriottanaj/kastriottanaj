@@ -1,15 +1,15 @@
 ---
-import { SITE, SOCIALS } from "../../lib/site";
+import { SITE, SOCIALS } from "../lib/site";
 
 const year = new Date().getFullYear();
 const profiles = SOCIALS.filter(({ label }) => label === "LinkedIn" || label === "YouTube");
 ---
 
-<footer class="home-wrap home-footer">
-  <p class="home-footer__copy">© {year} {SITE.name}</p>
+<footer class="wrap footer">
+  <p class="footer__copy">© {year} {SITE.name}</p>
 
   <nav aria-label="Social and contact">
-    <ul class="home-footer__links">
+    <ul class="footer__links">
       {
         profiles.map((profile) => (
           <li>
@@ -24,8 +24,8 @@ const profiles = SOCIALS.filter(({ label }) => label === "LinkedIn" || label ===
   </nav>
 
   {/* /privacy/ promises the cookie settings in the footer of every page. */}
-  <nav class="home-footer__legal" aria-label="Legal">
-    <ul class="home-footer__links">
+  <nav class="footer__legal" aria-label="Legal">
+    <ul class="footer__links">
       <li><a href="/privacy/">Privacy</a></li>
       <li><a href="/terms/">Terms</a></li>
       <li><a href="/imprint/">Imprint</a></li>

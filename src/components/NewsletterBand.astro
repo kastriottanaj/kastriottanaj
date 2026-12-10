@@ -1,0 +1,40 @@
+---
+import NewsletterForm from "./NewsletterForm.astro";
+
+/* The dark sign-up band at the foot of a page, which the header's Newsletter button
+   goes to. Base.astro adds this one to every page that does not leave it out. A page
+   that wants its own words in it passes its own to Base instead:
+
+     <NewsletterBand slot="newsletter" source="…">
+       <Fragment slot="title">Get the next one by email<span class="dot">.</span></Fragment>
+       <Fragment slot="lede">…</Fragment>
+     </NewsletterBand>
+*/
+interface Props {
+  /** Recorded with each sign-up, so it shows later which page earned it. */
+  source: string;
+  /** The section's id, which links and the header's button go to. */
+  id?: string;
+  buttonLabel?: string;
+  placeholder?: string;
+  /** The small print under the form, when a page has its own. */
+  note?: string;
+}
+
+const { source, id = "newsletter", buttonLabel, placeholder, note } = Astro.props;
+const titleId = `${id}-title`;
+
+/* The usual title comes with the usual line under it. A title of the page's own has
+   one only if the page gives it one. */
+const lede = Astro.slots.has("lede") || !Astro.slots.has("title");
+---
+
+<section class:list={["band", Astro.slots.has("title") && "band--own"]} id={id} aria-labelledby={titleId}>
+  <div class="wrap band__inner">
+    <div>
+      <h2 class="band__title" id={titleId}><slot name="title">SEO notes from<br /> my desk<span class="dot">.</span></slot></h2>
+      {lede && <p class="band__lede"><slot name="lede">Get new articles by email.</slot></p>}
+    </div>
+    <NewsletterForm source={source} labelledby={titleId} buttonLabel={buttonLabel} placeholder={placeholder} note={note} />
+  </div>
+</section>

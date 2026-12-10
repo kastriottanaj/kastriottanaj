@@ -1,0 +1,551 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Every page but the homepage: the blog and its posts, About, Projects, the
+   newsletter's pages, the legal pages and the 404.
+
+   The homepage prototype is the only drawing there is, so these are its parts put to
+   other uses: the big titles with their round red stop, a red label over a heading,
+   rows ruled apart with an arrow at the end, photographs in plain boxes, sections
+   ruled off from each other, and its dark hero for the two pages about a person or a
+   sign-up (About, the newsletter). The header, the footer, the band, the buttons and
+   the type are design.css's.
+
+   Every rule starts at .inner, the class Base.astro gives <body> on these pages, so
+   nothing here can reach the homepage. As there, everything stacks under 700px.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.inner { text-wrap: pretty; }
+
+/* ── The opening of a page ───────────────────────────────────────────────── */
+
+.inner .page-head { padding-block: clamp(36px, 6vw, 88px) clamp(48px, 6.6vw, 88px); }
+/* The words, and a photograph beside them. */
+.inner .page-head--split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: clamp(32px, 5.5vw, 80px);
+}
+/* A page that is only its opening, so the footer does not ride up the screen. */
+.inner .page-head--alone { padding-block: clamp(56px, 10vw, 150px); }
+
+/* The red label over a heading, as over each article on the homepage. */
+.inner .kicker {
+  margin: 0 0 0.95em;
+  color: var(--color-accent);
+  font-size: clamp(0.9rem, 1.7vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.017em;
+}
+
+/* .title is the homepage's section title. A long one is set smaller, and a post's
+   smaller still: one of them runs to 120 characters. */
+.inner .title--long {
+  max-width: 17em;
+  font-size: clamp(2.15rem, 4.75vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.038em;
+  text-wrap: balance;
+}
+.inner .title--post { max-width: 19em; font-size: clamp(2rem, 4.3vw, 3.25rem); }
+.inner .title--section {
+  font-size: clamp(2rem, 4.55vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+}
+
+.inner .lede {
+  max-width: 33em;
+  margin: 0.95em 0 0;
+  font-size: clamp(1.125rem, 2.35vw, 1.4375rem);
+  font-weight: 460;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.inner .meta {
+  margin: 1.6em 0 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 560;
+  line-height: 1.45;
+}
+.inner .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px clamp(24px, 3.7vw, 42px);
+  margin-top: clamp(28px, 4.2vw, 44px);
+}
+.inner .actions .text-link { align-self: center; }
+
+/* Where the page sits: Home / Blog / the post, the last of them cut short. */
+.inner .crumbs {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0 0 clamp(22px, 3vw, 34px);
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 590;
+  white-space: nowrap;
+}
+.inner .crumbs a { padding-block: 0.6em; color: inherit; text-decoration: none; transition: color 0.18s; }
+.inner .crumbs [aria-current] { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--color-text); }
+
+/* ── The dark opening: About and the newsletter ──────────────────────────── */
+
+.inner .page-hero { background: var(--hero); color: #fff; }
+.inner .page-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: clamp(32px, 5.5vw, 80px);
+  padding-block: clamp(44px, 6.6vw, 96px);
+}
+/* White, as the homepage hero's byline is: the red is too dark on this ground. */
+.inner .page-hero .kicker { color: #fff; font-weight: 620; }
+.inner .page-hero .lede { color: var(--color-bg); font-weight: 445; }
+.inner .page-hero .meta { color: #c9c4c2; }
+
+.inner :is(.page-head, .page-hero) .photo { aspect-ratio: 6 / 5; }
+
+/* A row of short facts under an opening, ruled apart. */
+.inner .facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--rule);
+}
+.inner .facts li {
+  padding: clamp(18px, 2.4vw, 28px) clamp(14px, 2vw, 26px);
+  font-size: clamp(0.95rem, 1.6vw, 1.1875rem);
+  font-weight: 690;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
+}
+.inner .facts li:first-child { padding-left: 0; }
+.inner .facts li + li { border-left: 1px solid var(--rule); }
+.inner .facts--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.inner .page-hero .facts { border-color: #4a4341; border-bottom: 0; }
+.inner .page-hero .facts li + li { border-color: #4a4341; }
+
+/* ── Sections ────────────────────────────────────────────────────────────── */
+
+.inner .section {
+  padding-block: calc(var(--gap) - 6px) var(--gap);
+  border-top: 1px solid #9e9b9a;
+}
+/* Under a dark opening, or a row of facts, the edge is already there. */
+.inner .page-hero + .wrap > .section:first-child,
+.inner .facts + .section { border-top: 0; }
+.inner .section__head { margin-bottom: clamp(30px, 4.6vw, 56px); }
+.inner .section__lede {
+  max-width: 34em;
+  margin: 0.85em 0 0;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-weight: 460;
+  line-height: 1.42;
+  letter-spacing: -0.02em;
+}
+
+/* ── Rows: a heading that links, a line under it, an arrow at the end ────── */
+
+/* Ruled above each row and not under the last, as on the homepage: what follows
+   brings its own edge. */
+.inner .entries { margin: 0; padding: 0; list-style: none; }
+.inner .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(16px, 3vw, 40px);
+  padding-block: clamp(22px, 3.2vw, 34px);
+  border-top: 1px solid var(--rule);
+}
+.inner .entry--photo {
+  grid-template-columns: clamp(110px, 18.8vw, 220px) minmax(0, 1fr) auto;
+  column-gap: clamp(14px, 2.6vw, 36px);
+}
+/* The posts' pictures are 16:9 cards, most of them, and shown whole. */
+.inner .entry .photo { aspect-ratio: 16 / 9; }
+.inner .entry__title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.55vw, 1.875rem);
+  font-weight: 820;
+  line-height: 1.16;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.inner .entry .kicker { margin-bottom: 0.45em; }
+.inner .entry__title a { color: inherit; text-decoration: none; transition: color 0.18s; }
+.inner .entry__text {
+  max-width: 40em;
+  margin: 0.55em 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.6vw, 1.125rem);
+  line-height: 1.45;
+}
+.inner .entry__meta { margin: 0.75em 0 0; color: var(--muted); font-size: var(--text-small); font-weight: 560; }
+.inner .entry .text-link { margin-top: 0.9em; }
+.inner .entry__arrow {
+  width: clamp(20px, 2.85vw, 32px);
+  height: auto;
+  aspect-ratio: 1;
+  color: var(--color-accent);
+}
+
+/* Small blocks side by side, each under a heavy rule. */
+.inner .columns {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 48px) clamp(24px, 3.4vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.inner .columns--4 { --columns: 4; }
+.inner .columns > li { padding-top: clamp(16px, 2vw, 22px); border-top: 2px solid var(--color-text); }
+.inner .columns :is(h2, h3) {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.1vw, 1.5rem);
+  font-weight: 820;
+  line-height: 1.18;
+  letter-spacing: -0.032em;
+}
+.inner .columns p {
+  max-width: 24em;
+  margin: 0.55em 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 1.6vw, 1.125rem);
+  line-height: 1.45;
+}
+
+/* ── Articles: posts, newsletter issues, the legal pages ─────────────────── */
+
+.inner .page-head--article { padding-bottom: clamp(36px, 5vw, 64px); }
+.inner .tags { display: flex; flex-wrap: wrap; gap: 0.3em 1.1em; margin: 0.9em 0 0; padding: 0; list-style: none; }
+.inner .tags li { color: var(--color-accent); font-weight: 700; }
+
+.inner .article-body {
+  padding-block: clamp(40px, 5.6vw, 72px) var(--gap);
+  border-top: 1px solid #9e9b9a;
+}
+.inner .prose {
+  max-width: 41rem;
+  font-size: clamp(1.0625rem, 1.55vw, 1.1875rem);
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+}
+.inner .prose > * { margin-block: 0; }
+.inner .prose > * + * { margin-top: 1.15em; }
+.inner .prose :is(h2, h3, h4) {
+  font-weight: 820;
+  line-height: 1.16;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.inner .prose h2 { margin-top: 2em; font-size: clamp(1.55rem, 3vw, 2.25rem); }
+.inner .prose h3 { margin-top: 1.8em; font-size: clamp(1.25rem, 2.2vw, 1.5rem); }
+.inner .prose h4 { margin-top: 1.6em; font-size: 1.125rem; }
+.inner .prose > :is(h2, h3, h4):first-child { margin-top: 0; }
+.inner .prose > :is(h2, h3, h4) + * { margin-top: 0.75em; }
+.inner .prose a {
+  color: var(--color-accent);
+  text-decoration: underline 1px;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+.inner .prose strong { font-weight: 680; }
+.inner .prose :is(ul, ol) { padding-left: 1.3em; }
+.inner .prose li + li { margin-top: 0.45em; }
+.inner .prose :is(li > ul, li > ol) { margin-top: 0.45em; }
+.inner .prose li::marker { color: var(--color-accent); }
+.inner .prose ol > li::marker { font-weight: 700; }
+.inner .prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.1em;
+  border-left: 3px solid var(--hot);
+  color: #45403e;
+}
+.inner .prose code { padding: 0.1em 0.35em; background: #efecea; font-family: var(--font-mono); font-size: 0.86em; }
+.inner .prose pre {
+  padding: 1.1em 1.25em;
+  overflow-x: auto;
+  background: var(--dark);
+  color: #f3efed;
+  font-size: 0.84em;
+  line-height: 1.6;
+}
+.inner .prose pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.inner .prose img { height: auto; }
+.inner .prose hr { height: 0; border: 0; border-top: 1px solid var(--rule); }
+.inner .prose table { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+.inner .prose :is(th, td) { padding: 0.6em 0.8em 0.6em 0; border-bottom: 1px solid var(--rule); text-align: left; }
+
+/* ── The blog ────────────────────────────────────────────────────────────── */
+
+/* What the blog covers, in a line under the introduction, each after a small
+   round stop like the titles'. */
+.inner .topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.25em;
+  margin: 1.4em 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: 620;
+}
+.inner .topics li::before {
+  content: "";
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin: 0 0.5em 0.1em 0;
+  border-radius: 50%;
+  background: var(--hot);
+}
+
+/* The newest post, large: its picture and, beside it, everything else. */
+.inner .feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(22px, 4vw, 56px);
+}
+.inner .feature .photo { aspect-ratio: 16 / 11; }
+.inner .feature__title {
+  margin: 0;
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  font-weight: 820;
+  line-height: 1.12;
+  letter-spacing: -0.034em;
+  text-wrap: balance;
+}
+.inner .feature__title a { color: inherit; text-decoration: none; }
+.inner .feature__text {
+  margin: 0.8em 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.75vw, 1.1875rem);
+  line-height: 1.45;
+}
+.inner .feature .text-link { margin-top: 1.4em; }
+
+/* ── Projects ────────────────────────────────────────────────────────────── */
+
+.inner .project {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(24px, 4.4vw, 64px);
+  padding-block: calc(var(--gap) - 6px) var(--gap);
+  border-top: 1px solid #9e9b9a;
+}
+/* The pictures are the sites' own share cards, all at that ratio: nothing is cut. */
+.inner .project .photo { aspect-ratio: 1200 / 630; }
+.inner .project__name {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: -0.038em;
+}
+.inner .project__tagline {
+  margin: 0.75em 0 0;
+  font-size: clamp(1.1rem, 2vw, 1.3rem);
+  font-weight: 680;
+  line-height: 1.35;
+  letter-spacing: -0.024em;
+}
+.inner .project__summary {
+  max-width: 34em;
+  margin: 0.7em 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.7vw, 1.125rem);
+  line-height: 1.5;
+}
+.inner .project__points {
+  margin: 1.2em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(0.95rem, 1.6vw, 1.0625rem);
+  line-height: 1.45;
+}
+.inner .project__points li { padding-block: 0.65em; border-top: 1px solid var(--rule); }
+.inner .project__points li:last-child { border-bottom: 1px solid var(--rule); }
+
+/* ── About ───────────────────────────────────────────────────────────────── */
+
+.inner .results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.4vw, 48px);
+  margin: 0 0 clamp(28px, 4vw, 44px);
+  padding: 0;
+  list-style: none;
+}
+.inner .results li { padding-top: clamp(16px, 2vw, 22px); border-top: 2px solid var(--color-text); }
+.inner .results__figure {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 870;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+.inner .results__figure [aria-hidden] { color: var(--hot); font-weight: 500; }
+.inner .results__label { margin: 0.6em 0 0; font-size: clamp(1rem, 1.75vw, 1.1875rem); font-weight: 650; }
+.inner .results__client { margin: 0.3em 0 0; color: var(--muted); font-size: var(--text-small); }
+
+.inner .socials {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 32px);
+  margin: clamp(30px, 4.6vw, 52px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.inner .socials a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 10px;
+  padding-top: clamp(14px, 1.8vw, 20px);
+  border-top: 2px solid var(--color-text);
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+.inner .socials__label { font-size: clamp(1.15rem, 2.1vw, 1.5rem); font-weight: 820; letter-spacing: -0.032em; }
+.inner .socials__handle {
+  grid-column: 1;
+  margin-top: 0.3em;
+  color: var(--muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.inner .socials .glyph { grid-area: 1 / 2; margin-top: 0.3em; }
+
+/* ── The newsletter ──────────────────────────────────────────────────────── */
+
+/* The form keeps its button beside the field while the whole placeholder fits,
+   and puts it underneath when it would not: some of these buttons say more than
+   "Subscribe". The basis is the room for text alone ("you@company.com" takes
+   8.6em), so the padding, which changes with the width, comes on top of it. */
+.inner .newsletter__form { display: flex; flex-wrap: wrap; row-gap: 8px; }
+.inner .newsletter__form[hidden] { display: none; }
+.inner .newsletter__form > * { flex: 1 1 100%; }
+.inner .newsletter__form > .newsletter__input { box-sizing: content-box; flex: 1 1 9em; width: auto; min-width: 0; }
+.inner .newsletter__form > .newsletter__submit { flex: none; }
+
+/* The sign-up in the opening is the band's form on the same dark ground. */
+.inner .page-hero .newsletter { margin-top: clamp(28px, 4.2vw, 44px); }
+
+/* An email, as it arrives, beside what each one is like. */
+.inner .sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  align-items: start;
+  gap: clamp(28px, 4.4vw, 64px);
+}
+.inner .email {
+  padding: clamp(22px, 3.2vw, 40px);
+  border: 1px solid #d6d2cf;
+  background: #fff;
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.55;
+}
+.inner .email__subject {
+  margin: 0 0 1.2em;
+  padding-bottom: 1.05em;
+  border-bottom: 1px solid #e4e0dd;
+  font-size: clamp(1.05rem, 1.9vw, 1.3rem);
+  font-weight: 760;
+  line-height: 1.3;
+  letter-spacing: -0.024em;
+}
+.inner .email__label { color: var(--muted); font-weight: 560; }
+.inner .email__body p { margin: 0 0 0.85em; }
+.inner .email__body strong { font-weight: 720; }
+.inner .email__body .text-link { margin-top: 0.4em; }
+.inner .sample .entries { border-bottom: 1px solid var(--rule); }
+.inner .sample .entry { padding-block: clamp(16px, 2.2vw, 24px); }
+.inner .sample .entry__title { font-size: clamp(1.1rem, 2vw, 1.4rem); }
+.inner .sample .entry__text { margin-top: 0.35em; }
+
+/* A band with a title of its own for the form, which runs longer than the usual two
+   lines, so the two halves share the width evenly. */
+.inner .band--own .band__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6%; }
+.inner .band--own .band__title { font-size: clamp(1.9rem, 3.7vw, 3.1rem); text-wrap: balance; }
+/* The same ground, under a link rather than a form: at the foot of a page that has
+   no sign-up band. */
+.inner .band--link .band__inner { grid-template-columns: minmax(0, 1fr) auto; }
+.inner .band--link .band__title { font-size: clamp(1.9rem, 3.7vw, 3.1rem); text-wrap: balance; }
+
+/* ── Hover ───────────────────────────────────────────────────────────────── */
+
+@media (hover: hover) {
+  .inner main .text-link:hover,
+  .inner :is(.entry, .feature):has(.card-link):hover :is(.entry__title, .feature__title, .text-link),
+  .inner :is(.crumbs, .socials) a:hover { color: var(--color-accent); }
+  .inner :is(.page-hero, .band) .text-link:hover { color: #ffc4b1; }
+  .inner .prose a:hover { color: var(--color-accent-600); text-decoration-thickness: 2px; }
+
+  .inner :is(.entry, .feature):has(.card-link):hover .photo img { transform: scale(1.035); }
+  .inner :is(.entry, .feature):has(.card-link):hover .glyph,
+  .inner main a:hover .glyph:has(> use[href="#i-ph-arrow-right"]) { transform: translateX(3px); }
+  .inner main a:hover .glyph:has(> use[href="#i-ph-arrow-up-right"]),
+  .inner :is(.entry, .feature):has(.card-link):hover .glyph:has(> use[href="#i-ph-arrow-up-right"]) { transform: translate(2px, -2px); }
+  .inner main a:hover .glyph:has(> use[href="#i-ph-arrow-down"]) { transform: translateY(2px); }
+}
+
+/* ── Widths ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1000px) {
+  .inner .columns--4 { --columns: 2; }
+  .inner .socials { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
+}
+
+@media (min-width: 700px) and (max-width: 900px) {
+  .inner .facts:not(.facts--3) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inner .facts:not(.facts--3) li:nth-child(3) { padding-left: 0; border-left: 0; }
+  .inner .facts:not(.facts--3) li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .inner .page-hero .facts li:nth-child(n + 3) { border-top-color: #4a4341; }
+  .inner .sample { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 699px) {
+  .inner :is(.page-head--split, .page-hero__inner, .feature, .project, .sample) { grid-template-columns: minmax(0, 1fr); }
+  .inner .page-head--split { gap: 30px; }
+  .inner :is(.page-head, .page-hero) .photo { aspect-ratio: 4 / 3; }
+  .inner .page-hero__inner { gap: 32px; padding-block: 40px 36px; }
+  .inner .title--long { font-size: clamp(2rem, 8.4vw, 2.75rem); }
+  .inner .title--post { font-size: clamp(1.75rem, 7.4vw, 2.4rem); }
+  .inner .title--section { font-size: clamp(1.85rem, 7.7vw, 2.6rem); }
+
+  /* Four in two rows of two; three, one under another. */
+  .inner .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inner .facts li { padding: 16px 14px; }
+  .inner .facts li:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .inner .facts li:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .inner .facts--3 { grid-template-columns: minmax(0, 1fr); }
+  .inner .facts--3 li { padding-inline: 0; }
+  .inner .facts--3 li + li { border-left: 0; border-top: 1px solid var(--rule); }
+  .inner .page-hero .facts li:nth-child(n + 3) { border-top-color: #4a4341; }
+
+  .inner .columns, .inner .columns--4, .inner .results { grid-template-columns: minmax(0, 1fr); }
+  .inner .entry--photo { grid-template-columns: 29% minmax(0, 1fr) auto; column-gap: clamp(12px, 4vw, 20px); }
+  .inner .entry--photo .photo { align-self: start; aspect-ratio: 1; }
+  .inner .entry--photo .entry__text { display: none; }
+  .inner .entry__arrow { width: 20px; }
+  .inner .socials { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .inner .project { gap: 22px; }
+
+  .inner .band--own .band__inner,
+  .inner .band--link .band__inner { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .inner .band--own .band__title,
+  .inner .band--link .band__title { font-size: clamp(1.75rem, 7.4vw, 2.3rem); }
+  .inner .band--link .btn { justify-self: start; }
+}

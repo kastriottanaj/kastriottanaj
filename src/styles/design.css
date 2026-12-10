@@ -1,0 +1,449 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   The design every page shares: the palette and type, the header, the footer, the
+   dark newsletter band above it, and the buttons and links.
+
+   It comes from the homepage prototype (styles/home.css holds what only the homepage
+   has), whose sizes these are: nearly all of them scale with the window between two
+   limits, so they are literal here rather than taken from a spacing scale.
+
+   Every rule starts at .site, the class Base.astro puts on <body>. modernist.css and
+   site.css underneath still style bare elements and single classes, and one class more
+   is what lets these win without depending on which file comes first.
+
+   Two steps: under 700px everything stacks and the links fold into a panel, and
+   700–840px is the two-column layout at its tightest.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.site {
+  /* The system's own tokens, so the shared parts (cookie banner, sign-up form, skip
+     link) follow this palette without rules of their own. */
+  --color-bg: #faf9f8;
+  --color-text: #1c1918;
+  --color-accent: #ce2a0c;
+  --color-accent-600: #ac1d05;
+  --font-heading: var(--font-archivo-variable), Arial, sans-serif;
+  --font-body: var(--font-heading);
+  --gutter: clamp(22px, 10vw - 51px, 96px);
+
+  --dark: #211d1c;
+  /* The homepage photograph's left edge, which its hero carries on from. */
+  --hero: #1a1615;
+  /* Punctuation only: too light behind white text, and for small type. */
+  --hot: #ed3918;
+  /* Secondary text on the light ground: 6.2:1 on --color-bg. */
+  --muted: #66605d;
+  --rule: #afaead;
+
+  --text-small: clamp(0.875rem, 1.8vw, 1rem);
+  --text-button: clamp(1rem, 1.54vw, 1.1875rem);
+  --gap: clamp(52px, 7.3vw, 92px);
+
+  min-width: 300px;
+  font-size: 1rem;
+  line-height: normal;
+  letter-spacing: -0.018em;
+  text-wrap: wrap;
+  font-synthesis: none;
+}
+
+.site :focus-visible { outline: 3px solid #1967cb; outline-offset: 5px; }
+/* .on-dark marks any other section with a dark ground. */
+.site :is(.home-hero, .band, .on-dark) :focus-visible { outline-color: #ffc078; }
+/* The email field keeps its ring against its edge. modernist.css gives every .input
+   that, and it has to be said again here, where it no longer comes last. */
+.site .input:focus-visible { outline-offset: 0; }
+.site ::selection { background: #af220c; color: #fff; }
+
+.site .wrap {
+  width: min(100% - 2 * var(--gutter), 1220px);
+  margin-inline: auto;
+}
+
+/* ── Shared pieces ───────────────────────────────────────────────────────── */
+
+/* A section's title: "Latest articles." */
+.site .title {
+  margin: 0;
+  font-size: clamp(2.95rem, 7.42vw, 4.625rem);
+  font-weight: 870;
+  line-height: 1.03;
+  letter-spacing: -0.041em;
+  word-spacing: 0.023em;
+}
+
+/* The round red full stop. Archivo's is square, so this one is drawn: the character
+   stays in the text, for copying and for screen readers, behind a circle that sits
+   a hair under the baseline as a round stop does. */
+.site .dot {
+  display: inline-block;
+  width: 0.232em;
+  height: 0.232em;
+  margin: 0 0.037em -0.0136em 0.1em;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--hot);
+  color: transparent;
+  line-height: 1;
+  forced-color-adjust: none;
+}
+
+.site .glyph {
+  flex: none;
+  width: 1.02em;
+  height: 1.02em;
+  fill: currentColor;
+  transition: transform 0.2s;
+}
+
+/* Not the cookie banner's buttons, which keep the system's size. */
+.site :where(.masthead, main) .btn {
+  gap: 0.33em;
+  min-height: 44px;
+  padding: 0.76em 1em;
+  border: 0;
+  font-size: var(--text-button);
+  font-weight: 770;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  transition: background-color 0.18s;
+}
+.site .btn-primary { color: #fff; }
+/* White on a dark ground ("Read my articles"), and ink on the light one. */
+.site main .btn-light { padding: 0.78em 1.06em; background: #fff; color: #171413; }
+.site main .btn-dark { background: var(--color-text); color: #fff; }
+
+.site .text-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.33em;
+  padding-block: 0.1em 0.17em;
+  border-bottom: 1px solid currentColor;
+  color: inherit;
+  font-size: var(--text-button);
+  font-weight: 710;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+
+/* A photograph in a box of the layout's choosing. The ground shows while the picture
+   loads, and on its own when a post has none: the hero's glow, without the hero. */
+.site .photo {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 72% 38%, #b93c10, #4d2012 46%, var(--hero) 82%);
+}
+.site .photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s cubic-bezier(0.19, 0.67, 0.38, 1);
+}
+
+/* A card whose one link covers all of it. The card shows the focus ring. The z-index
+   keeps the link above an arrow that moves on hover, which would take the click. */
+.site :is(.story, .company, .entry, .feature) { position: relative; isolation: isolate; }
+.site .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+@supports selector(:has(a)) {
+  .site .card-link:focus-visible { outline: none; }
+  .site :is(.story, .company, .entry, .feature):has(.card-link:focus-visible) {
+    outline: 3px solid #1967cb;
+    outline-offset: 5px;
+  }
+}
+
+/* However small a link looks, it takes a tap anywhere in a 44px square. */
+.site :is(.masthead a, .home-hero .text-link, .home-articles__head .text-link, .footer__links :is(a, button)) {
+  position: relative;
+}
+.site :is(.masthead a, .home-hero .text-link, .home-articles__head .text-link, .footer__links :is(a, button))::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 44px) / 2);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+.site .masthead { position: relative; z-index: 3; }
+.site .masthead__inner {
+  --nav-gap: clamp(22px, 3.25vw, 44px);
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  min-height: clamp(60px, 7.6vw, 80px);
+  font-size: var(--text-small);
+  font-weight: 690;
+}
+.site .masthead__name {
+  margin-right: auto;
+  color: inherit;
+  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
+  font-weight: 855;
+  letter-spacing: -0.037em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site .masthead__links {
+  display: flex;
+  align-items: center;
+  gap: var(--nav-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site .masthead__links a {
+  display: block;
+  padding-block: 0.7em;
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+/* The page itself, or the section it is in: a post is in the Blog. */
+.site .masthead__links a[aria-current] { color: var(--color-accent); }
+.site .masthead .masthead__cta {
+  min-height: 36px;
+  padding: 0.73em 0.98em;
+  font-size: var(--text-small);
+  font-weight: 720;
+  white-space: nowrap;
+}
+.site .masthead__toggle { display: none; }
+
+/* ── Newsletter band ─────────────────────────────────────────────────────── */
+
+.site .band { background: var(--dark); color: #fff; }
+/* 39%, or as wide as "SEO notes from" where that is more, so it stays on one line. */
+.site .band__inner {
+  display: grid;
+  grid-template-columns: minmax(39%, max-content) minmax(0, 1fr);
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(50px, 7.05vw, 92px);
+}
+.site .band__title {
+  margin: 0;
+  font-size: clamp(2rem, 4.55vw, 3.75rem);
+  font-weight: 870;
+  line-height: 1.04;
+  letter-spacing: -0.036em;
+  word-spacing: 0.023em;
+}
+.site .band__lede {
+  margin: 0.85em 0 0;
+  font-size: clamp(1rem, 1.77vw, 1.25rem);
+  line-height: 1.25;
+}
+
+/* NewsletterForm.astro, dressed for a dark ground: the field and its button stay on one
+   row at every width, and the placeholder stands in for the visible label. */
+.site .newsletter__form { grid-template-columns: minmax(0, 1fr) auto; max-width: none; }
+.site .newsletter__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.site .newsletter__input {
+  min-height: 0;
+  padding: 0.8em 1em;
+  border: 0;
+  background: #fff;
+  font-size: clamp(1rem, 1.44vw, 1.125rem);
+  letter-spacing: inherit;
+}
+.site .newsletter__input::placeholder { color: #727070; opacity: 1; }
+.site .newsletter__input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--hot); }
+.site main .newsletter__submit {
+  /* Holds "Subscribe →", so the row keeps still while it says "Sending…". */
+  min-width: 8.1em;
+  margin-top: 0;
+  white-space: nowrap;
+}
+.site .btn:disabled { opacity: 0.7; }
+.site .field__error {
+  margin: 0.85em 0 0;
+  color: #ffbaaa;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.site .newsletter__note {
+  max-width: none;
+  color: #c9c4c2;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.site .newsletter__status {
+  max-width: none;
+  margin-top: 0;
+  background: #fff;
+  color: var(--color-text);
+}
+.site .newsletter__form:not([hidden]) ~ .newsletter__status { margin-top: 18px; }
+.site .newsletter__status--error { background: #ffe0d9; color: #4d170e; }
+.site .newsletter__status-title { font-size: 1.1875rem; font-weight: 820; letter-spacing: -0.025em; }
+.site .newsletter__status-body { font-size: 1rem; line-height: 1.45; opacity: 1; }
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+
+.site .footer {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: space-between;
+  row-gap: 4px;
+  padding-block: clamp(28px, 4vw, 54px) clamp(24px, 3vw, 40px);
+  font-size: var(--text-small);
+  font-weight: 590;
+}
+.site .footer__copy { margin: 0; }
+.site .footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: clamp(21px, 3.42vw, 42px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site .footer__links :is(a, button) {
+  display: block;
+  padding: 0.7em 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.18s;
+}
+.site .footer__legal {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+.site .footer__legal .footer__links { column-gap: 22px; }
+
+/* ── Hover ───────────────────────────────────────────────────────────────── */
+
+@media (hover: hover) {
+  .site :is(.masthead__links, .footer) :is(a, button):hover { color: var(--color-accent); }
+  .site main .btn-light:hover { background: #f5e5db; }
+  .site main .btn-dark:hover { background: #3a3331; }
+  .site .newsletter__submit:hover .glyph { transform: translateX(3px); }
+  .site :is(.masthead__cta, .home-hero__read):hover .glyph { transform: translateY(2px); }
+}
+
+/* ── Widths ──────────────────────────────────────────────────────────────── */
+
+@media (min-width: 700px) and (max-width: 840px) {
+  .site :is(.masthead__inner, .home-companies__grid, .band__inner, .footer) { padding-inline: 4px; }
+  .site .masthead__name { font-size: 1.3rem; }
+  .site .masthead .masthead__cta { padding-inline: 0.8em; }
+  .site main .newsletter__submit { font-size: 0.94rem; }
+}
+
+@media (max-width: 699px) {
+  .site {
+    --gutter: clamp(16px, 5.12vw, 30px);
+    --text-button: clamp(0.94rem, 4.06vw, 1.06rem);
+    --gap: clamp(38px, 9.6vw, 52px);
+  }
+  .site .title { font-size: clamp(2rem, 8.8vw, 3.25rem); }
+
+  .site .masthead__inner { gap: clamp(6px, 2.5vw, 20px); min-height: 64px; }
+  .site .masthead__name { font-size: clamp(1rem, 4.96vw, 1.35rem); }
+  .site .masthead .masthead__cta {
+    min-height: 38px;
+    padding-inline: 0.85em;
+    font-size: clamp(0.79rem, 3.6vw, 0.96rem);
+  }
+  .site .masthead__toggle {
+    order: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 -9px 0 -1px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .site .masthead__toggle .glyph {
+    grid-area: 1 / 1;
+    width: 26px;
+    height: 26px;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+  .site .masthead__toggle[aria-expanded="false"] .glyph:nth-child(2),
+  .site .masthead__toggle[aria-expanded="true"] .glyph:nth-child(1) {
+    opacity: 0;
+    transform: rotate(45deg) scale(0.8);
+  }
+
+  /* Closed, the panel is invisible rather than gone: that takes its links out of the
+     tab order just the same, and leaves something to animate. */
+  .site .masthead__links {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: block;
+    padding: 4px var(--gutter) 14px;
+    background: var(--color-bg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+  }
+  .site .masthead__links[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .site .masthead__links a { padding: 16px 0; border-top: 1px solid #c9c6c4; font-size: 1.12rem; }
+
+  .site .band__inner { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 42px 46px; }
+  .site .band__title { font-size: clamp(1.9rem, 8vw, 2.5rem); line-height: 1.08; text-wrap: balance; }
+  .site .band__lede { margin-top: 0.62em; font-size: 1.05rem; }
+  .site .newsletter__form { column-gap: 7px; }
+  .site .newsletter__input { padding-inline: 0.8em; }
+  .site main .newsletter__submit { min-width: 7.75em; padding-inline: 0.82em; font-size: 0.95rem; }
+
+  .site .footer { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding-block: 22px 32px; }
+  .site .footer__copy { order: 3; margin-top: 14px; }
+  .site .footer__links { column-gap: 26px; }
+  .site .footer__links :is(a, button) { padding-block: 13px; }
+}
+
+@media (max-width: 375px) {
+  .site .newsletter__input { padding-inline: 0.62em; }
+  .site main .newsletter__submit { min-width: 7.4em; padding-inline: 0.65em; font-size: 0.875rem; }
+}
+
+/* Without scripts nothing can open the panel, so the links get a row of their own. */
+@media (max-width: 699px) and (scripting: none) {
+  .site .masthead__toggle { display: none; }
+  .site .masthead__inner { flex-wrap: wrap; row-gap: 0; padding-top: 10px; }
+  .site .masthead__links {
+    position: static;
+    order: 3;
+    display: flex;
+    gap: 26px;
+    width: 100%;
+    padding: 0;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .site .masthead__links a { border: 0; font-size: 1rem; }
+}

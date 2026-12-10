@@ -52,67 +52,21 @@ const show = siblings.length > 0;
 
 {
   show && (
-    <aside class="cluster" aria-labelledby="cluster-title">
-      <h2 class="cluster__title" id="cluster-title">Keep reading</h2>
-      <ul class="cluster__list">
+    <aside class="section" aria-labelledby="cluster-title">
+      <h2 class="title title--section section__head" id="cluster-title">Keep reading<span class="dot">.</span></h2>
+      <ul class="entries">
         {siblings.map((post) => (
-          <li class="cluster__item">
-            <a class="cluster__link" href={`/blog/${post.id}/`}>
-              {post.data.title}
-            </a>
-            <p class="cluster__lede">{post.data.description}</p>
+          <li class="entry">
+            <div>
+              <h3 class="entry__title">
+                <a class="card-link" href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h3>
+              <p class="entry__text">{post.data.description}</p>
+            </div>
+            <svg class="glyph entry__arrow" aria-hidden="true"><use href="#i-ph-arrow-right-light" /></svg>
           </li>
         ))}
       </ul>
     </aside>
   )
 }
-
-<style>
-  .cluster {
-    max-width: var(--measure-narrow, 68ch);
-    /* The bottom margin keeps the newsletter's rule, which follows, off the last link. */
-    margin: 3.5rem auto 2.5rem;
-    padding-top: 2rem;
-    border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
-  }
-
-  .cluster__title {
-    margin: 0 0 1.25rem;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-text) 62%, transparent);
-  }
-
-  .cluster__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  .cluster__link {
-    font-family: var(--font-heading, inherit);
-    font-size: 1.2rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--color-text);
-    text-decoration: none;
-  }
-
-  .cluster__link:hover,
-  .cluster__link:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
-  .cluster__lede {
-    margin: 0.4rem 0 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: color-mix(in srgb, var(--color-text) 70%, transparent);
-  }
-</style>

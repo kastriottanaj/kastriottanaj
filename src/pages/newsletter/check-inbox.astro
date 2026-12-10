@@ -10,21 +10,27 @@ import { SITE } from "../../lib/site";
   title={`Check your inbox | ${SITE.name}`}
   description="One more click and you're subscribed."
   noindex
+  newsletter={false}
 >
   <div class="wrap">
-    <section class="page-head page-head--center">
-      <span class="kicker">Almost there</span>
-      <h1 class="page-head__title">Check your inbox.</h1>
-      <p class="page-head__lede">
+    <section class="page-head page-head--alone">
+      <p class="kicker">Almost there</p>
+      <h1 class="title">Check your inbox<span class="dot">.</span></h1>
+      <p class="lede">
         I've sent a short email asking you to confirm. Click the link inside and you're on
         the list — until then, nothing else gets sent to you.
       </p>
-      <div class="hero__actions">
-        <a class="btn btn-primary btn--lg" href="/blog/">Read something while you wait</a>
-        <a class="btn btn-secondary btn--lg" href="/">Back to the homepage</a>
+      <div class="actions">
+        <a class="btn btn-primary" href="/blog/">
+          Read something while you wait
+          <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+        </a>
+        <a class="text-link" href="/">
+          Back to the homepage
+          <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+        </a>
       </div>
-      <p class="hero__meta">
-        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin" /></svg>
+      <p class="meta">
         <span>
           Nothing there after a minute? Check spam, and add
           kastriot@kastriottanaj.com to your contacts.

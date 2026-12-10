@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Base from "../../../layouts/Base.astro";
-import NewsletterForm from "../../../components/NewsletterForm.astro";
+import NewsletterBand from "../../../components/NewsletterBand.astro";
 import { SITE } from "../../../lib/site";
 
 /** Every issue shares the one card — the issues have no art of their own. */
@@ -71,31 +71,34 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   schema={schema}
 >
   <div class="wrap">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a> <span aria-hidden="true">/</span>
-      <a href="/newsletter/">Newsletter</a> <span aria-hidden="true">/</span>
-      <span aria-current="page">{title}</span>
-    </nav>
-
     <article>
-      <header class="page-head">
-        <p class="post__date">
+      <header class="page-head page-head--article">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a> <span aria-hidden="true">/</span>
+          <a href="/newsletter/">Newsletter</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <h1 class="title title--long title--post">{title}</h1>
+        <p class="lede">{description}</p>
+        <p class="meta">
           Issue sent <time datetime={pubDate.toISOString()}>{dateFormat.format(pubDate)}</time>
         </p>
-        <h1 class="page-head__title">{title}</h1>
-        <p class="page-head__lede">{description}</p>
       </header>
 
-      <div class="prose prose--narrow">
-        <Content />
+      <div class="article-body">
+        <div class="prose">
+          <Content />
+        </div>
       </div>
     </article>
-
-    <NewsletterForm
-      source={`archive-${issue.id}`}
-      compact
-      heading="Get the next one by email"
-      lede="Issues like this land in your inbox first. Free, and one click to leave."
-    />
   </div>
+
+  <NewsletterBand
+    slot="newsletter"
+    source={`archive-${issue.id}`}
+    note="You'll get one email asking you to confirm — nothing arrives until you click it. Unsubscribe from any issue in one click."
+  >
+    <Fragment slot="title">Get the next one by email<span class="dot">.</span></Fragment>
+    <Fragment slot="lede">Issues like this land in your inbox first. Free, and one click to leave.</Fragment>
+  </NewsletterBand>
 </Base>

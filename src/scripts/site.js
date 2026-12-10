@@ -120,8 +120,8 @@
   }
 
   /* ── Mobile navigation ─────────────────────────────────────────────────── */
-  /* The homepage has a header of its own (HomeHeader.astro). In both, the button is
-     the one that controls #nav-menu. */
+  /* Every page has the same header (Masthead.astro). Its button is the one that
+     controls #nav-menu. */
   const toggle = document.querySelector('[aria-controls="nav-menu"]');
   const menu = document.getElementById("nav-menu");
 
@@ -148,13 +148,13 @@
     });
 
     // A window wide enough to hide the button shows the links anyway, so clear the
-    // toggled state. Each header's own media query decides where that is.
+    // toggled state. The header's media query decides where that is.
     window.addEventListener("resize", () => {
       if (isOpen() && !toggle.offsetWidth) setMenu(false);
     });
 
-    // The homepage's panel lies over the page instead of pushing it down, so moving
-    // on to anything else puts it away.
+    // The panel lies over the page instead of pushing it down, so moving on to
+    // anything else puts it away.
     if (menu.hasAttribute("data-overlay")) {
       const leave = (e) => {
         if (isOpen() && !menu.contains(e.target) && !toggle.contains(e.target)) setMenu(false);
@@ -165,8 +165,8 @@
   }
 
   /* ── Newsletter subscribe ──────────────────────────────────────────────── */
-  /* The same form can appear more than once on a page (footer of a post, plus
-     the block on /newsletter/), so everything here is per-form. */
+  /* The same form can appear more than once on a page (the opening of
+     /newsletter/, plus the band at its foot), so everything here is per-form. */
   const SUBSCRIBE_MESSAGES = {
     email: "That email doesn't look right.",
     rate_limited: "That's a few tries in a row. Give it ten minutes and try again.",
@@ -250,7 +250,7 @@
       }
 
       const button = form.querySelector('button[type="submit"]');
-      // The nodes rather than the text: the homepage's button has an arrow in it.
+      // The nodes rather than the text: the button has an arrow in it.
       const label = [...button.childNodes];
       button.disabled = true;
       button.textContent = "Sending…";
@@ -319,9 +319,10 @@
   /* ── Outbound contact taps ─────────────────────────────────────────────── */
   /* WhatsApp, a booking page, phone and email all hand the visitor to another
      app or site, so the click is the only signal this side ever gets. Delegated
-     from the document because these links appear in the nav, the footer and
-     inside post bodies. A "Book a call" button that points at WhatsApp counts
-     as WhatsApp; once it points at a scheduling page it counts as Booking. */
+     from the document because these links appear in the footer, on /about/, the
+     404 and the legal pages, and inside post bodies. A "Book a call" button that
+     points at WhatsApp counts as WhatsApp; once it points at a scheduling page it
+     counts as Booking. */
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const link = target?.closest("a[href]");

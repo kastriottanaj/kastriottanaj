@@ -3,7 +3,7 @@ import type { GetStaticPaths } from "astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import ClusterLinks from "../../components/ClusterLinks.astro";
-import NewsletterForm from "../../components/NewsletterForm.astro";
+import NewsletterBand from "../../components/NewsletterBand.astro";
 import { SITE } from "../../lib/site";
 
 export const getStaticPaths: GetStaticPaths = async () => {
@@ -75,50 +75,53 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   schema={schema}
 >
   <div class="wrap">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a> <span aria-hidden="true">/</span>
-      <a href="/blog/">Blog</a> <span aria-hidden="true">/</span>
-      <span aria-current="page">{title}</span>
-    </nav>
-
     <article>
-      <header class="page-head">
-        <p class="post__date">
+      <header class="page-head page-head--article">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a> <span aria-hidden="true">/</span>
+          <a href="/blog/">Blog</a> <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <h1 class="title title--long title--post">{title}</h1>
+        <p class="lede">{description}</p>
+        <p class="meta">
           <time datetime={pubDate.toISOString()}>{dateFormat.format(pubDate)}</time>
           {
             updatedDate && (
               <>
-                {" · updated "}
+                {"\u00a0· updated "}
                 <time datetime={updatedDate.toISOString()}>{dateFormat.format(updatedDate)}</time>
               </>
             )
           }
         </p>
-        <h1 class="page-head__title page-head__title--post">{title}</h1>
-        <p class="page-head__lede">{description}</p>
         {
           tags.length > 0 && (
-            <p class="tags">
+            <ul class="tags" aria-label="Topics">
               {tags.map((tag) => (
-                <span class="tag">{tag}</span>
+                <li>{tag}</li>
               ))}
-            </p>
+            </ul>
           )
         }
       </header>
 
-      <div class="prose prose--narrow">
-        <Content />
+      <div class="article-body">
+        <div class="prose">
+          <Content />
+        </div>
       </div>
     </article>
 
     <ClusterLinks current={post.id} cluster={cluster} related={related} />
-
-    <NewsletterForm
-      source={`post-${post.id}`}
-      compact
-      heading="Liked this? The short version lands in your inbox."
-      lede="One email at a time on SEO, marketing and AI automation. Free, and one click to leave."
-    />
   </div>
+
+  <NewsletterBand
+    slot="newsletter"
+    source={`post-${post.id}`}
+    note="You'll get one email asking you to confirm — nothing arrives until you click it. Unsubscribe from any issue in one click."
+  >
+    <Fragment slot="title">Liked this? The short version lands in your inbox<span class="dot">.</span></Fragment>
+    <Fragment slot="lede">One email at a time on SEO, marketing and AI automation. Free, and one click to leave.</Fragment>
+  </NewsletterBand>
 </Base>

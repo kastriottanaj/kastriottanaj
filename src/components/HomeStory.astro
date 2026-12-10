@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { homeImage } from "../../lib/home-images";
+import { homeImage } from "../lib/home-images";
 
 /** One post under "Latest articles": the large one, or a row beside it. The title is
     the link, and its ::after covers the card, so the whole of it can be clicked. */
@@ -15,7 +15,7 @@ const { home, title, tags, image, imageAlt } = post.data;
 const category = home.category ?? tags.at(-1);
 
 /* The homepage's own photograph, or else the post's card art, or else neither: then
-   .home-photo is left to paint its own ground. */
+   .photo is left to paint its own ground. */
 const picture = home.image
   ? { ...homeImage(home.image), alt: home.imageAlt }
   : image && { src: image, alt: imageAlt ?? "" };
@@ -27,7 +27,7 @@ const sizes = lead
 ---
 
 <article class:list={["story", lead ? "story--lead" : "story--row"]}>
-  <div class="home-photo">
+  <div class="photo">
     {picture && <img {...picture} sizes={home.image && sizes} loading="lazy" decoding="async" />}
   </div>
   <div class="story__text">

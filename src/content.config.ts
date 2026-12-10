@@ -19,9 +19,9 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     /**
-     * Card art for /blog/, served from public/assets/blog/. The index leans on
-     * it — the featured card and every note card are half picture — so a post
-     * without one renders its card as text only rather than a broken frame.
+     * Card art for /blog/, served from public/assets/blog/: the featured card,
+     * and the picture beside each note. A post without one shows its homepage
+     * photograph (`home.image`) there instead, and one with neither a plain box.
      */
     image: z.string().optional(),
     /** Required alongside `image`: the pictures carry meaning, not decoration. */
@@ -39,9 +39,10 @@ const blog = defineCollection({
      */
     related: z.array(z.string()).default([]),
     /**
-     * How the post looks under "Latest articles" on the homepage, and nowhere
-     * else. Everything is optional: a new post appears there on its own, newest
-     * first, under its own title, last tag and picture.
+     * How the post looks under "Latest articles" on the homepage. Only `image`
+     * reaches further: /blog/ shows it for a post without card art. Everything
+     * is optional: a new post appears there on its own, newest first, under its
+     * own title, last tag and picture.
      */
     home: z
       .object({

@@ -15,30 +15,19 @@ export default defineConfig({
 
   // Downloaded and self-hosted at build time — no request to fonts.googleapis.com,
   // and Astro emits the preload link plus a metric-matched fallback.
+  // The design sets weights between the usual steps (870, 820, 770…), so the font
+  // is declared for its whole range: Google sends the one variable file either way.
   fonts: [
-    {
-      name: "Archivo",
-      cssVariable: "--font-archivo",
-      provider: fontProviders.google(),
-      weights: [400, 600, 800],
-      styles: ["normal"],
-      // latin only: `preload` preloads every subset, and the latin-ext file was
-      // 32 KB of render-blocking bandwidth for glyphs no page uses. Albanian's
-      // ë and ç live in latin (U+00C0-00FF); the arrows and box-drawing
-      // characters in the copy fall outside both subsets either way.
-      subsets: ["latin"],
-      fallbacks: ["system-ui", "sans-serif"],
-    },
-    // The homepage's headings sit between those weights (870, 820, 770…). Google
-    // sends one variable file either way, so this is the same download, declared
-    // for its whole range. It is separate because the other pages' 500s and 700s
-    // are drawn at the nearest of the three, and would all shift.
     {
       name: "Archivo",
       cssVariable: "--font-archivo-variable",
       provider: fontProviders.google(),
       weights: ["100 900"],
       styles: ["normal"],
+      // latin only: `preload` preloads every subset, and the latin-ext file was
+      // 32 KB of render-blocking bandwidth for glyphs no page uses. Albanian's
+      // ë and ç live in latin (U+00C0-00FF); the arrows and box-drawing
+      // characters in the copy fall outside both subsets either way.
       subsets: ["latin"],
       fallbacks: ["Arial", "sans-serif"],
     },

@@ -1,0 +1,49 @@
+---
+import { SITE } from "../lib/site";
+
+/* Every page's header. On the homepage Projects is a section further down, so it
+   scrolls there; everywhere else it is /projects/. The button goes to the newsletter
+   band at the foot of the page, or to /newsletter/ from a page without one. On a phone
+   the three links fold into a panel: site.js opens it, finding the button by the menu
+   it controls. */
+interface Props {
+  /** Where the Newsletter button goes: "#newsletter", or a page. */
+  cta: string;
+}
+
+const { cta } = Astro.props;
+const { pathname } = Astro.url;
+
+const links = [
+  { href: "/blog/", label: "Blog" },
+  { href: "/about/", label: "About" },
+  { href: pathname === "/" ? "#projects" : "/projects/", label: "Projects" },
+];
+
+/* "page" on the page itself, and "true" inside its section: a post is in the Blog. */
+function current(href: string) {
+  if (pathname === href) return "page";
+  return href !== "/" && href.startsWith("/") && pathname.startsWith(href) ? "true" : undefined;
+}
+---
+
+<header class="masthead">
+  <nav class="wrap masthead__inner" aria-label="Main">
+    <a class="masthead__name" href="/">{SITE.name}</a>
+
+    <button class="masthead__toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+      <svg class="glyph" aria-hidden="true"><use href="#i-ph-list" /></svg>
+      <svg class="glyph" aria-hidden="true"><use href="#i-ph-x" /></svg>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <ul class="masthead__links" id="nav-menu" data-overlay>
+      {links.map((link) => <li><a href={link.href} aria-current={current(link.href)}>{link.label}</a></li>)}
+    </ul>
+
+    <a class="btn btn-primary masthead__cta" href={cta}>
+      Newsletter
+      <svg class="glyph" aria-hidden="true"><use href={cta.startsWith("#") ? "#i-ph-arrow-down" : "#i-ph-arrow-right"} /></svg>
+    </a>
+  </nav>
+</header>

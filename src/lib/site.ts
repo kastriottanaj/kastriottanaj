@@ -103,11 +103,11 @@ export const COMMUNITY = {
   href: "https://www.skool.com/ai-seo-marketing-club-6607/about",
 } as const;
 
-/** Where every "Book a call" button goes: the nav and the footer of every page but
-    the homepage, /about/ and the 404. WhatsApp for now. When a scheduling page exists
-    (Calendly, Cal.com…), change `href` and `via` here and every button follows.
-    Then name the tool in /privacy/, which says these buttons open WhatsApp.
-    `via` finishes the buttons' accessible name, "Book a call on WhatsApp". */
+/** Where "Book a call" goes: the button in the opening of /about/, and the line in
+    /llms.txt. WhatsApp for now. When a scheduling page exists (Calendly, Cal.com…),
+    change `href` and `via` here and both follow. Then name the tool in /privacy/,
+    which says the button opens WhatsApp.
+    `via` finishes the button's accessible name, "Book a call with … on WhatsApp". */
 export const BOOKING = {
   label: "Book a call",
   href: SITE.whatsappUrl,
@@ -228,17 +228,3 @@ export const COMPANIES = [
     logo: "/assets/home/marketing-chains-logo.svg",
   },
 ] as const;
-
-export interface NavItem {
-  href: string;
-  label: string;
-  /** Leaves the site: opens in a new tab and carries an outward arrow. */
-  external?: boolean;
-}
-
-export const NAV: readonly NavItem[] = [
-  { href: "/blog/", label: "Blog" },
-  { href: "/projects/", label: "Projects" },
-  { href: "/about/", label: "About" },
-  { href: SERVICES_HREF, label: "Services", external: true },
-];

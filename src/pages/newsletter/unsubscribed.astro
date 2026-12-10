@@ -9,23 +9,29 @@ import { SITE } from "../../lib/site";
   title={`Unsubscribed | ${SITE.name}`}
   description="You've been removed from the newsletter."
   noindex
+  newsletter={false}
 >
   <div class="wrap">
-    <section class="page-head page-head--center">
-      <span class="kicker">Done</span>
-      <h1 class="page-head__title">You're unsubscribed.</h1>
-      <p class="page-head__lede">
+    <section class="page-head page-head--alone">
+      <p class="kicker">Done</p>
+      <h1 class="title">You're unsubscribed<span class="dot">.</span></h1>
+      <p class="lede">
         No more newsletter emails will be sent to that address. No hard feelings — the
         work is still here whenever you need it.
       </p>
-      <div class="hero__actions">
-        <a class="btn btn-primary btn--lg" href="/blog/">Read the insights</a>
-        <a class="btn btn-secondary btn--lg" href="/">Back to the homepage</a>
+      <div class="actions">
+        <a class="btn btn-primary" href="/blog/">
+          Read the insights
+          <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+        </a>
+        <a class="text-link" href="/">
+          Back to the homepage
+          <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
+        </a>
       </div>
       {/* A mail scanner can click a link before the person does, so the way back
           has to be on this page rather than in a reply nobody sends. */}
-      <p class="hero__meta">
-        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin" /></svg>
+      <p class="meta">
         <span>Didn't mean to? <a href="/newsletter/#subscribe">Subscribe again here</a>.</span>
       </p>
     </section>

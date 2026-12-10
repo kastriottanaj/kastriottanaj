@@ -2,16 +2,21 @@
 import { Font } from "astro:assets";
 import { SITE } from "../lib/site";
 import { shareCard } from "../lib/og.mjs";
-import Nav from "../components/Nav.astro";
-import Footer from "../components/Footer.astro";
-import HomeHeader from "../components/home/HomeHeader.astro";
-import HomeFooter from "../components/home/HomeFooter.astro";
+import Masthead from "../components/Masthead.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import NewsletterBand from "../components/NewsletterBand.astro";
 import IconSprite from "../components/IconSprite.astro";
 import CookieConsent from "../components/CookieConsent.astro";
 import MetaPixel from "../components/MetaPixel.astro";
 
+/* Every page loads every sheet, in this order, so no page's rules depend on where a
+   bundler happens to put its stylesheet: the old system underneath, then the design
+   every page shares, the homepage, and the other pages. */
 import "../styles/modernist.css";
 import "../styles/site.css";
+import "../styles/design.css";
+import "../styles/home.css";
+import "../styles/pages.css";
 
 interface Props {
   title: string;
@@ -45,11 +50,18 @@ interface Props {
    * sizes as its <img>, or the browser downloads two files.
    */
   preloadImage?: { src: string; srcset: string; sizes: string };
-  /**
-   * The homepage has a look of its own: its header and footer, the palette and type
-   * in styles/home.css, and every weight of Archivo rather than the usual three.
-   */
+  /** The homepage. Its rules in styles/home.css hang off this, and every other
+      page's, in styles/pages.css, off its absence. */
   home?: boolean;
+  /**
+   * The dark newsletter band at the foot of the page. The value names the page in the
+   * subscriber list; it defaults to one made from the address. `false` leaves the band
+   * out, and then the header's Newsletter button goes to /newsletter/ instead. A page
+   * with words of its own for the band passes the whole band, in the "newsletter" slot.
+   */
+  newsletter?: string | false;
+  /** Where the header's Newsletter button goes, where that is neither of those. */
+  cta?: string;
 }
 
 const {
@@ -65,7 +77,18 @@ const {
   schema = [],
   preloadImage,
   home = false,
+  newsletter = sourceFor(Astro.url.pathname),
+  cta = newsletter === false && !Astro.slots.has("newsletter") ? "/newsletter/" : "#newsletter",
 } = Astro.props;
+
+/** "home", "blog", "post-<slug>", "archive-<slug>", or the path joined with dashes. */
+function sourceFor(path: string) {
+  const [first, second, third] = path.split("/").filter(Boolean);
+  if (!first) return "home";
+  if (first === "blog" && second) return `post-${second}`;
+  if (first === "newsletter" && second === "archive" && third) return `archive-${third}`;
+  return path.split("/").filter(Boolean).join("-");
+}
 
 const canonical = new URL(Astro.url.pathname, SITE.url).href;
 
@@ -164,10 +187,10 @@ const [firstName, ...surname] = SITE.name.split(" ");
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <meta name="theme-color" content={home ? "#faf9f8" : "#f3f2f2"} />
+    <meta name="theme-color" content="#faf9f8" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — Blog`} href="/rss.xml" />
 
-    <Font cssVariable={home ? "--font-archivo-variable" : "--font-archivo"} preload />
+    <Font cssVariable="--font-archivo-variable" preload />
 
     {
       schema.map((entry) => (
@@ -180,17 +203,24 @@ const [firstName, ...surname] = SITE.name.split(" ");
     }
   </head>
 
-  <body class={home ? "home" : undefined}>
+  <body class:list={["site", home ? "home" : "inner"]}>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <IconSprite>
-      {home ? <HomeHeader /> : <Nav />}
+      <Masthead cta={cta} />
 
       <main id="main">
         <slot />
+        {
+          Astro.slots.has("newsletter") ? (
+            <slot name="newsletter" />
+          ) : (
+            newsletter !== false && <NewsletterBand source={newsletter} />
+          )
+        }
       </main>
 
-      {home ? <HomeFooter /> : <Footer />}
+      <SiteFooter />
       <CookieConsent />
     </IconSprite>
 

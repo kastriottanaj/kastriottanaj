@@ -2,16 +2,15 @@
 import { getCollection } from "astro:content";
 
 import Base from "../layouts/Base.astro";
-import HomeStory from "../components/home/HomeStory.astro";
-import NewsletterForm from "../components/NewsletterForm.astro";
+import HomeStory from "../components/HomeStory.astro";
 import { homeImage } from "../lib/home-images";
 import { homePosts } from "../lib/home-posts.mjs";
 import { COMPANIES, COMPANY, SITE, SOCIAL_URLS, VENTURES } from "../lib/site";
-import "../styles/home.css";
 
 /* The writing comes first: who is writing, the latest articles, then the two
-   companies in a line each, and the newsletter. Which articles show is decided by
-   the posts themselves, see `home` in content.config.ts. */
+   companies in a line each, and the newsletter, which the layout adds to every page.
+   Which articles show is decided by the posts themselves, see `home` in
+   content.config.ts. */
 
 const title = `${SITE.name} | SEO Specialist & Writer`;
 const description =
@@ -108,7 +107,7 @@ const schema = [
       alt="Kastriot Tanaj in a teal hoodie, holding a chess piece above a wooden chessboard"
       fetchpriority="high"
     />
-    <div class="home-wrap home-hero__copy">
+    <div class="wrap home-hero__copy">
       <div class="home-hero__name">
         <p class="home-hero__byline">
           <span>SEO specialist &amp; writer</span>{" "}
@@ -136,9 +135,9 @@ const schema = [
     </div>
   </section>
 
-  <section class="home-wrap home-articles" id="articles" aria-labelledby="articles-title">
+  <section class="wrap home-articles" id="articles" aria-labelledby="articles-title">
     <header class="home-articles__head">
-      <h2 class="home-title" id="articles-title">Latest <span class="nowrap">articles<span class="dot">.</span></span></h2>
+      <h2 class="title" id="articles-title">Latest <span class="nowrap">articles<span class="dot">.</span></span></h2>
       <a class="text-link" href="/blog/">
         View all articles
         <svg class="glyph" aria-hidden="true"><use href="#i-ph-arrow-right" /></svg>
@@ -152,14 +151,14 @@ const schema = [
     </div>
   </section>
 
-  <section class="home-wrap home-companies" id="projects" aria-labelledby="projects-title">
-    <h2 class="home-title" id="projects-title">What I’m <span class="nowrap">building<span class="dot">.</span></span></h2>
+  <section class="wrap home-companies" id="projects" aria-labelledby="projects-title">
+    <h2 class="title" id="projects-title">What I’m <span class="nowrap">building<span class="dot">.</span></span></h2>
     <p class="home-companies__lede">I founded Visifluent and Marketing Chains.</p>
     <div class="home-companies__grid">
       {
         COMPANIES.map((company) => (
           <article class="company">
-            <div class="home-photo">
+            <div class="photo">
               <img
                 {...homeImage(company.photo)}
                 sizes="(max-width: 699px) 38vw, (max-width: 1150px) 24vw, 274px"
@@ -183,22 +182,6 @@ const schema = [
           </article>
         ))
       }
-    </div>
-  </section>
-
-  <section class="home-newsletter" id="newsletter" aria-labelledby="newsletter-title">
-    <div class="home-wrap home-newsletter__inner">
-      <div>
-        <h2 class="home-newsletter__title" id="newsletter-title">SEO notes from<br /> my desk<span class="dot">.</span></h2>
-        <p class="home-newsletter__lede">Get new articles by email.</p>
-      </div>
-      <NewsletterForm
-        source="home"
-        labelledby="newsletter-title"
-        placeholder="Your email address"
-        arrow
-        note="You’ll get one email to confirm. Unsubscribe with one click."
-      />
     </div>
   </section>
 </Base>

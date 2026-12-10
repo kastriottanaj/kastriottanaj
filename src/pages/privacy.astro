@@ -27,229 +27,231 @@ const updated = LEGAL_UPDATED;
   description="What this site collects, why, who processes it, how long it is kept, and the rights you have over it."
 >
   <div class="wrap">
-    <header class="page-head">
-      <span class="kicker">Legal</span>
-      <h1 class="page-head__title">Privacy Policy</h1>
-      <p class="page-head__lede">
+    <header class="page-head page-head--article">
+      <p class="kicker">Legal</p>
+      <h1 class="title">Privacy Policy<span class="dot">.</span></h1>
+      <p class="lede">
         What this site collects, why it collects it, who else sees it, and what you can ask us
         to do about it.
       </p>
-      <p class="post__date">Last updated: {updated}</p>
+      <p class="meta">Last updated: {updated}</p>
     </header>
 
-    <div class="prose prose--narrow">
-      <h2>Who is responsible</h2>
-      <p>
-        This site is operated by <strong>{COMPANY.legalName}</strong>, a{" "}
-        {COMPANY.jurisdiction} {COMPANY.entityType} trading as {SITE.name} at kastriottanaj.com.
-        The company is the data controller for everything described here. {SITE.name} runs it
-        from {SITE.locality}, {SITE.countryName}, and the servers are in Germany.
-      </p>
-      <p>
-        Email: <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a><br />
-        Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
-      </p>
-      <p>
-        Registered office: {COMPANY.registeredOffice}, c/o {COMPANY.registeredAgent}
-      </p>
-      <p>
-        Post sent there reaches our registered agent rather than us directly, so email is much
-        the faster route for anything about your data.
-      </p>
+    <div class="article-body">
+      <div class="prose">
+        <h2>Who is responsible</h2>
+        <p>
+          This site is operated by <strong>{COMPANY.legalName}</strong>, a{" "}
+          {COMPANY.jurisdiction} {COMPANY.entityType} trading as {SITE.name} at kastriottanaj.com.
+          The company is the data controller for everything described here. {SITE.name} runs it
+          from {SITE.locality}, {SITE.countryName}, and the servers are in Germany.
+        </p>
+        <p>
+          Email: <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a><br />
+          Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
+        </p>
+        <p>
+          Registered office: {COMPANY.registeredOffice}, c/o {COMPANY.registeredAgent}
+        </p>
+        <p>
+          Post sent there reaches our registered agent rather than us directly, so email is much
+          the faster route for anything about your data.
+        </p>
 
-      {/* TODO(legal): an EU representative under Art. 27 is probably required — a standing
-          newsletter aimed largely at EU readers is not the "occasional" processing the 27(2)
-          exemption needs. Name them here once appointed. See TODO.md. */}
+        {/* TODO(legal): an EU representative under Art. 27 is probably required — a standing
+            newsletter aimed largely at EU readers is not the "occasional" processing the 27(2)
+            exemption needs. Name them here once appointed. See TODO.md. */}
 
-      <h2>When you contact us</h2>
-      <p>
-        You can reach us by email, phone or WhatsApp. The "Book a call" buttons open a WhatsApp
-        chat. We receive what you send us, and the email address, phone number or WhatsApp profile
-        you send it from.
-      </p>
-      <p>
-        Emails are kept in our mailbox, which Hostinger hosts. WhatsApp belongs to Meta, which
-        handles your messages and account details under its own terms and privacy policy. The
-        buttons are ordinary links, so WhatsApp receives nothing from this site until you open one.
-        If you would rather not use WhatsApp, email works just as well.
-      </p>
-      <p>
-        <strong>Why:</strong> to answer you, and to take steps you asked for before a possible
-        contract. For anything else you write to us about, it is our legitimate interest in
-        replying.
-      </p>
+        <h2>When you contact us</h2>
+        <p>
+          You can reach us by email, phone or WhatsApp. The "Book a call" buttons open a WhatsApp
+          chat. We receive what you send us, and the email address, phone number or WhatsApp profile
+          you send it from.
+        </p>
+        <p>
+          Emails are kept in our mailbox, which Hostinger hosts. WhatsApp belongs to Meta, which
+          handles your messages and account details under its own terms and privacy policy. The
+          buttons are ordinary links, so WhatsApp receives nothing from this site until you open one.
+          If you would rather not use WhatsApp, email works just as well.
+        </p>
+        <p>
+          <strong>Why:</strong> to answer you, and to take steps you asked for before a possible
+          contract. For anything else you write to us about, it is our legitimate interest in
+          replying.
+        </p>
 
-      <h2>The old contact form</h2>
-      <p>
-        Until 9 December 2026 this site had a contact form. If you used it, we may still hold what
-        you sent: your name, email address, the service you selected and your message, together
-        with your IP address, your browser's user-agent string and the page that referred you. It
-        is in a database on our own server, with a copy in our mailbox.
-      </p>
-      <p>
-        If you had accepted advertising cookies, the enquiry was also reported to Meta's
-        Conversions API when you sent it. Your email address and name were hashed first. Your IP
-        address, your user-agent and Meta's own cookies were sent as they were.
-      </p>
-      <p>
-        <strong>Why:</strong> to follow up on what you asked us. The technical details were
-        recorded for security and abuse prevention, which is our legitimate interest.
-      </p>
+        <h2>The old contact form</h2>
+        <p>
+          Until 9 December 2026 this site had a contact form. If you used it, we may still hold what
+          you sent: your name, email address, the service you selected and your message, together
+          with your IP address, your browser's user-agent string and the page that referred you. It
+          is in a database on our own server, with a copy in our mailbox.
+        </p>
+        <p>
+          If you had accepted advertising cookies, the enquiry was also reported to Meta's
+          Conversions API when you sent it. Your email address and name were hashed first. Your IP
+          address, your user-agent and Meta's own cookies were sent as they were.
+        </p>
+        <p>
+          <strong>Why:</strong> to follow up on what you asked us. The technical details were
+          recorded for security and abuse prevention, which is our legitimate interest.
+        </p>
 
-      <h2>The newsletter</h2>
-      <p>
-        Subscribing stores your email address, the page you subscribed from, your IP address,
-        your user-agent and the relevant timestamps. Nothing is ever sent to an address that has
-        not confirmed itself: you receive a confirmation link first, and the subscription only
-        becomes real when you click it.
-      </p>
-      <p>
-        Your email address, the page you subscribed from and your IP address are also passed to{" "}
-        <strong>MailerLite</strong>, which delivers the emails on our behalf. That can happen
-        before you confirm, because MailerLite may be the one sending you the confirmation link.
-        Every email carries an unsubscribe link, and unsubscribing takes effect immediately.
-      </p>
-      <p><strong>Why:</strong> your consent, which you can withdraw at any time.</p>
+        <h2>The newsletter</h2>
+        <p>
+          Subscribing stores your email address, the page you subscribed from, your IP address,
+          your user-agent and the relevant timestamps. Nothing is ever sent to an address that has
+          not confirmed itself: you receive a confirmation link first, and the subscription only
+          becomes real when you click it.
+        </p>
+        <p>
+          Your email address, the page you subscribed from and your IP address are also passed to{" "}
+          <strong>MailerLite</strong>, which delivers the emails on our behalf. That can happen
+          before you confirm, because MailerLite may be the one sending you the confirmation link.
+          Every email carries an unsubscribe link, and unsubscribing takes effect immediately.
+        </p>
+        <p><strong>Why:</strong> your consent, which you can withdraw at any time.</p>
 
-      <h2>Analytics and advertising cookies</h2>
-      <p>
-        Nothing is loaded from Google or Meta until you press Accept in the cookie banner. If you
-        reject, or don't answer, your browser contacts neither of them, and no analytics or
-        advertising cookie is set.
-      </p>
-      <p>If you accept, two things are switched on:</p>
-      <ul>
-        <li>
-          <strong>Google Analytics 4</strong> — how people find and move through the site, in
-          aggregate.
-        </li>
-        <li>
-          <strong>Meta Pixel</strong> (ID {META_PIXEL_ID}) — measuring and personalising
-          advertising. It also tells Meta when you sign up for the newsletter or open one of our
-          email, phone or WhatsApp links.
-        </li>
-      </ul>
-      <p>
-        <strong>Why:</strong> your consent. You can change it at any time with the{" "}
-        <strong>Cookie settings</strong> link in the footer of every page.
-      </p>
+        <h2>Analytics and advertising cookies</h2>
+        <p>
+          Nothing is loaded from Google or Meta until you press Accept in the cookie banner. If you
+          reject, or don't answer, your browser contacts neither of them, and no analytics or
+          advertising cookie is set.
+        </p>
+        <p>If you accept, two things are switched on:</p>
+        <ul>
+          <li>
+            <strong>Google Analytics 4</strong> — how people find and move through the site, in
+            aggregate.
+          </li>
+          <li>
+            <strong>Meta Pixel</strong> (ID {META_PIXEL_ID}) — measuring and personalising
+            advertising. It also tells Meta when you sign up for the newsletter or open one of our
+            email, phone or WhatsApp links.
+          </li>
+        </ul>
+        <p>
+          <strong>Why:</strong> your consent. You can change it at any time with the{" "}
+          <strong>Cookie settings</strong> link in the footer of every page.
+        </p>
 
-      <h2>Spam protection and server logs</h2>
-      <p>
-        The newsletter form carries a hidden field that real people never fill in, and sign-ups are
-        rate-limited per IP address. Pages with that form also load Cloudflare Turnstile, which
-        tells people from bots. Cloudflare receives your IP address and details about your browser
-        when such a page opens, and checks a token when you subscribe.
-      </p>
-      <p>
-        The web server keeps standard access logs — IP address, timestamp, the URL requested, the
-        referrer and the user-agent — which roll over automatically.
-      </p>
-      <p><strong>Why:</strong> our legitimate interest in keeping the site up and free of abuse.</p>
+        <h2>Spam protection and server logs</h2>
+        <p>
+          The newsletter form carries a hidden field that real people never fill in, and sign-ups are
+          rate-limited per IP address. Pages with that form also load Cloudflare Turnstile, which
+          tells people from bots. Cloudflare receives your IP address and details about your browser
+          when such a page opens, and checks a token when you subscribe.
+        </p>
+        <p>
+          The web server keeps standard access logs — IP address, timestamp, the URL requested, the
+          referrer and the user-agent — which roll over automatically.
+        </p>
+        <p><strong>Why:</strong> our legitimate interest in keeping the site up and free of abuse.</p>
 
-      <h2>What this site does not do</h2>
-      <ul>
-        <li>
-          Fonts are served from this domain. Visiting a page sends no request to Google Fonts and
-          discloses nothing to them.
-        </li>
-        <li>We do not sell personal data, and we do not buy it.</li>
-        <li>There is no automated decision-making and no profiling that produces legal effects.</li>
-      </ul>
+        <h2>What this site does not do</h2>
+        <ul>
+          <li>
+            Fonts are served from this domain. Visiting a page sends no request to Google Fonts and
+            discloses nothing to them.
+          </li>
+          <li>We do not sell personal data, and we do not buy it.</li>
+          <li>There is no automated decision-making and no profiling that produces legal effects.</li>
+        </ul>
 
-      <h2>Who else processes your data</h2>
-      <ul>
-        <li><strong>Hetzner</strong> — the server the site and its database run on. Germany.</li>
-        <li>
-          <strong>Hostinger</strong> — our mailbox, and the emails this site sends, such as
-          newsletter confirmations.
-        </li>
-        <li>
-          <strong>MailerLite</strong> — newsletter delivery. Established in Lithuania, and its own
-          sub-processors are in the EU.
-        </li>
-        <li><strong>Google</strong> — Analytics, only with consent. United States.</li>
-        <li>
-          <strong>Meta</strong> — the Pixel, only with consent, and WhatsApp if you choose to write
-          to us there. United States.
-        </li>
-        <li><strong>Cloudflare</strong> — Turnstile bot checks. United States.</li>
-      </ul>
-      <p>
-        The server and the newsletter platform are in the EU, so our database and the subscriber
-        list are held inside it. The analytics, advertising and bot-check providers are in the
-        United States, and those transfers rest on the data processing terms each one publishes,
-        which incorporate the European Commission's Standard Contractual Clauses. This site sends
-        nothing to Google or Meta unless you accept the optional cookies.
-      </p>
-      <p>
-        The three that store your data for us each do so under a written agreement of the kind
-        Article 28 requires: Hetzner's accepted in their customer portal, MailerLite's and
-        Hostinger's as part of their terms. The US providers' processing terms, including the Standard
-        Contractual Clauses, apply through their own terms of service.
-      </p>
+        <h2>Who else processes your data</h2>
+        <ul>
+          <li><strong>Hetzner</strong> — the server the site and its database run on. Germany.</li>
+          <li>
+            <strong>Hostinger</strong> — our mailbox, and the emails this site sends, such as
+            newsletter confirmations.
+          </li>
+          <li>
+            <strong>MailerLite</strong> — newsletter delivery. Established in Lithuania, and its own
+            sub-processors are in the EU.
+          </li>
+          <li><strong>Google</strong> — Analytics, only with consent. United States.</li>
+          <li>
+            <strong>Meta</strong> — the Pixel, only with consent, and WhatsApp if you choose to write
+            to us there. United States.
+          </li>
+          <li><strong>Cloudflare</strong> — Turnstile bot checks. United States.</li>
+        </ul>
+        <p>
+          The server and the newsletter platform are in the EU, so our database and the subscriber
+          list are held inside it. The analytics, advertising and bot-check providers are in the
+          United States, and those transfers rest on the data processing terms each one publishes,
+          which incorporate the European Commission's Standard Contractual Clauses. This site sends
+          nothing to Google or Meta unless you accept the optional cookies.
+        </p>
+        <p>
+          The three that store your data for us each do so under a written agreement of the kind
+          Article 28 requires: Hetzner's accepted in their customer portal, MailerLite's and
+          Hostinger's as part of their terms. The US providers' processing terms, including the Standard
+          Contractual Clauses, apply through their own terms of service.
+        </p>
 
-      <h2>How long it is kept</h2>
-      <ul>
-        <li>
-          <strong>Messages you send us</strong> — 24 months after our last contact with you, then
-          deleted.
-        </li>
-        <li>
-          <strong>Enquiries from the old contact form</strong> — deleted from our database{" "}
-          {ENQUIRY_MONTHS} months after you sent them. The copy in our mailbox is kept as long as
-          any other message.
-        </li>
-        <li>
-          <strong>Newsletter subscribers</strong> — until you unsubscribe. After that we keep the
-          address marked as unsubscribed, so it is not mailed again, unless you ask us to delete it.
-        </li>
-        <li>
-          <strong>Sign-ups that were never confirmed</strong> — deleted {UNCONFIRMED_DAYS} days
-          after the last confirmation email. MailerLite then erases its copy within another 30
-          days.
-        </li>
-        <li>
-          <strong>Database backups</strong> — kept on our own server for about a month, so what we
-          delete is gone from them by then too.
-        </li>
-        <li><strong>Server access logs</strong> — rolled over on a short cycle, not archived.</li>
-        <li>
-          <strong>Analytics and advertising data</strong> — held by Google and Meta under their own
-          retention settings.
-        </li>
-      </ul>
+        <h2>How long it is kept</h2>
+        <ul>
+          <li>
+            <strong>Messages you send us</strong> — 24 months after our last contact with you, then
+            deleted.
+          </li>
+          <li>
+            <strong>Enquiries from the old contact form</strong> — deleted from our database{" "}
+            {ENQUIRY_MONTHS} months after you sent them. The copy in our mailbox is kept as long as
+            any other message.
+          </li>
+          <li>
+            <strong>Newsletter subscribers</strong> — until you unsubscribe. After that we keep the
+            address marked as unsubscribed, so it is not mailed again, unless you ask us to delete it.
+          </li>
+          <li>
+            <strong>Sign-ups that were never confirmed</strong> — deleted {UNCONFIRMED_DAYS} days
+            after the last confirmation email. MailerLite then erases its copy within another 30
+            days.
+          </li>
+          <li>
+            <strong>Database backups</strong> — kept on our own server for about a month, so what we
+            delete is gone from them by then too.
+          </li>
+          <li><strong>Server access logs</strong> — rolled over on a short cycle, not archived.</li>
+          <li>
+            <strong>Analytics and advertising data</strong> — held by Google and Meta under their own
+            retention settings.
+          </li>
+        </ul>
 
-      <h2>Your rights</h2>
-      <p>
-        Under the GDPR you can ask us to give you a copy of your data, correct it, delete it,
-        restrict or object to how it is used, or hand it to another provider in a portable form.
-        Where processing rests on consent, you can withdraw that consent at any time — for cookies
-        through the footer link, for the newsletter through any unsubscribe link — and withdrawing
-        it does not affect what was lawful beforehand.
-      </p>
-      <p>
-        Email <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a> and we will
-        answer within one month.
-      </p>
-      <p>
-        If you think we have handled your data badly you can complain to a data protection
-        supervisory authority — in the EU, the one where you live or work.
-      </p>
+        <h2>Your rights</h2>
+        <p>
+          Under the GDPR you can ask us to give you a copy of your data, correct it, delete it,
+          restrict or object to how it is used, or hand it to another provider in a portable form.
+          Where processing rests on consent, you can withdraw that consent at any time — for cookies
+          through the footer link, for the newsletter through any unsubscribe link — and withdrawing
+          it does not affect what was lawful beforehand.
+        </p>
+        <p>
+          Email <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a> and we will
+          answer within one month.
+        </p>
+        <p>
+          If you think we have handled your data badly you can complain to a data protection
+          supervisory authority — in the EU, the one where you live or work.
+        </p>
 
-      {/* TODO(legal): with a US controller and no EU establishment there is no single lead
-          authority. Once the Art. 27 question is settled, name the authority of the member
-          state where the representative sits. See TODO.md. */}
+        {/* TODO(legal): with a US controller and no EU establishment there is no single lead
+            authority. Once the Art. 27 question is settled, name the authority of the member
+            state where the representative sits. See TODO.md. */}
 
-      <h2>Changes</h2>
-      <p>
-        If this policy changes, the date at the top changes with it. Material changes to anything
-        resting on your consent will be asked for again rather than assumed.
-      </p>
+        <h2>Changes</h2>
+        <p>
+          If this policy changes, the date at the top changes with it. Material changes to anything
+          resting on your consent will be asked for again rather than assumed.
+        </p>
 
-      <p>
-        See also the <a href="/terms/">Terms &amp; Conditions</a>.
-      </p>
+        <p>
+          See also the <a href="/terms/">Terms &amp; Conditions</a>.
+        </p>
+      </div>
     </div>
   </div>
 </Base>

@@ -51,10 +51,10 @@ src/
       subscribe.ts    Newsletter signup
       newsletter/     confirm.ts, unsubscribe.ts
     robots.txt.ts, llms.txt.ts, llms-full.txt.ts, rss.xml.ts, sitemap-*.xml.ts
-  components/         Nav, footer, sign-up form, project row, cookie banner
-    home/             The homepage's own header, footer and article card
+  components/         Header, footer, newsletter band and sign-up form, cookie banner,
+                      the homepage's article card, a project, "Keep reading" under posts
   lib/
-    site.ts           Site-wide copy, nav, projects, the booking link, company details
+    site.ts           Site-wide copy, projects, the booking link, company details
     home-posts.mjs    Which posts the homepage shows, and which one is large
     home-images.ts    The homepage's pictures, at every width they were cut to
     retired.ts        Where each retired page redirects to
@@ -69,12 +69,14 @@ src/
     request.ts        Client IP, JSON-vs-redirect responses
     turnstile.ts      Optional captcha verification
     rate-limit.ts     Per-IP fixed window
-  layouts/Base.astro  Head, meta, JSON-LD, nav, footer
+  layouts/Base.astro  Head, meta, JSON-LD, header, newsletter band, footer
   scripts/site.js     Everything the browser runs, bar a few inline lines
   styles/
     modernist.css     Design system, vendored — see note below
-    site.css          Page composition
-    home.css          The homepage, which has a look of its own
+    site.css          What works the same whatever the look: forms, cookie banner, print
+    design.css        The look every page shares: palette, type, header, footer, band
+    home.css          What only the homepage has
+    pages.css         What only the other pages have
 scripts/
   send-newsletter.mjs Sends one issue to the confirmed list (SMTP path)
   mailerlite-sync.mjs Hands the existing SQLite list to MailerLite, once
@@ -94,7 +96,7 @@ deploy/
 
 ## The newsletter
 
-People subscribe from the homepage, `/newsletter/` and the foot of every post. Every
+People subscribe from `/newsletter/` and from the band at the foot of most pages. Every
 address goes through double opt-in, and every submission is written to SQLite on this box
 first — that table is the backup nobody else can switch off.
 
@@ -320,9 +322,9 @@ after the last contact, and nothing here can reach them.
 Everything routine is Markdown in `src/content/`. Adding a post means adding a file — the
 blog index, homepage list, sitemap and RSS feed all pick it up.
 
-The projects are `PROJECTS` in `src/lib/site.ts`: `/projects/`, `/about/`, the footer and
-`llms.txt` all read it. The homepage introduces the two companies in a line each, from
-`COMPANIES`. Every "Book a call" button reads `BOOKING`. Both are in the same file.
+The projects are `PROJECTS` in `src/lib/site.ts`: `/projects/`, `/about/` and `llms.txt`
+all read it. The homepage introduces the two companies in a line each, from `COMPANIES`.
+The "Book a call" button on `/about/` reads `BOOKING`. All three are in the same file.
 
 ```md
 ---
@@ -504,15 +506,15 @@ hand-edited — re-export it instead. One edit was necessary: the upstream
 build time and that import was a second render-blocking font request. Re-exporting means
 removing that line again.
 
-Type tokens are repointed at the self-hosted font in `site.css`:
+Every page wears the homepage's design now. `design.css` holds what they share: the
+palette, Archivo at every weight, the header, the footer, the dark newsletter band and the
+buttons. It also repoints the system's tokens at that palette and font:
 
 ```css
---font-heading: var(--font-archivo), system-ui, sans-serif;
+--font-heading: var(--font-archivo-variable), Arial, sans-serif;
 ```
 
-Colour, type and spacing all come from `var(--…)` tokens. Retuning the `:root` block in
-`modernist.css` moves every page but the homepage at once.
-
-The homepage has its own design: `home.css`, its own header and footer, and Archivo at every
-weight instead of the three the other pages use. Each rule in `home.css` starts with `.home`,
-the class `Base.astro` puts on that page's `<body>`, so nothing in it reaches another page.
+so what `modernist.css` still draws (the cookie banner, the sign-up field) follows along.
+`home.css` holds what only the homepage has, and `pages.css` what only the others have.
+`Base.astro` puts `site home` or `site inner` on `<body>`, and every rule in those two files
+starts with `.home` or `.inner`, so neither reaches the other's pages.

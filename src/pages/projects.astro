@@ -48,21 +48,17 @@ const schema = [
   schema={schema}
 >
   <div class="wrap">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">Projects</span>
-    </nav>
-
     <header class="page-head">
-      <h1 class="page-head__title">What I'm building</h1>
-      <p class="page-head__lede">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a> <span aria-hidden="true">/</span>
+        <span aria-current="page">Projects</span>
+      </nav>
+      <h1 class="title">What I'm building<span class="dot">.</span></h1>
+      <p class="lede">
         A product, a company and a community, all about getting found in search and in AI answers.
       </p>
     </header>
 
-    <div class="project-list">
-      {PROJECTS.map((project, i) => <ProjectRow project={project} eager={i === 0} />)}
-    </div>
+    {PROJECTS.map((project, i) => <ProjectRow project={project} eager={i === 0} />)}
   </div>
 </Base>

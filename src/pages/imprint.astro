@@ -22,60 +22,62 @@ const companySite = new URL(VENTURES.company.href).host;
   description={`Who operates this site: ${COMPANY.legalName}, a ${COMPANY.jurisdiction} ${COMPANY.entityType}, with its contact details and registered agent.`}
 >
   <div class="wrap">
-    <header class="page-head">
-      <span class="kicker">Legal</span>
-      <h1 class="page-head__title">Imprint</h1>
-      <p class="page-head__lede">Who operates this site, and how to reach them.</p>
+    <header class="page-head page-head--article">
+      <p class="kicker">Legal</p>
+      <h1 class="title">Imprint<span class="dot">.</span></h1>
+      <p class="lede">Who operates this site, and how to reach them.</p>
     </header>
 
-    <div class="prose prose--narrow">
-      {/* TODO(legal): what is published here is what the site already says elsewhere.
-          Not included: the Delaware file number, any tax or VAT ID, and a business
-          address where the company can be served — the registered agent's address
-          below is not one. Confirm with a lawyer what an imprint has to carry for a
-          Delaware company selling into the EU (Germany's DDG §5 in particular), then
-          add it here. See TODO.md. */}
+    <div class="article-body">
+      <div class="prose">
+        {/* TODO(legal): what is published here is what the site already says elsewhere.
+            Not included: the Delaware file number, any tax or VAT ID, and a business
+            address where the company can be served — the registered agent's address
+            below is not one. Confirm with a lawyer what an imprint has to carry for a
+            Delaware company selling into the EU (Germany's DDG §5 in particular), then
+            add it here. See TODO.md. */}
 
-      <h2>Who operates this site</h2>
-      <p>
-        This site is operated by <strong>{COMPANY.legalName}</strong>, a{" "}
-        {COMPANY.jurisdiction} {COMPANY.entityType} trading as {SITE.name} at kastriottanaj.com.{" "}
-        {SITE.name} is its founder and managing member.
-      </p>
-      <p>
-        Commercial services, courses, and SaaS products are operated and billed through{" "}
-        {COMPANY.legalName} ({COMPANY.jurisdiction}, USA). That covers the services
-        described on {companySite}, the training and courses sold through the {COMMUNITY.name}{" "}
-        community on Skool, and {VENTURES.visifluent.name} ({VENTURES.visifluent.domain}), the
-        platform the company owns.
-      </p>
-      <p>
-        The company's own site is{" "}
-        <a href={VENTURES.company.href} target="_blank" rel="noopener noreferrer">{companySite}</a>.
-      </p>
+        <h2>Who operates this site</h2>
+        <p>
+          This site is operated by <strong>{COMPANY.legalName}</strong>, a{" "}
+          {COMPANY.jurisdiction} {COMPANY.entityType} trading as {SITE.name} at kastriottanaj.com.{" "}
+          {SITE.name} is its founder and managing member.
+        </p>
+        <p>
+          Commercial services, courses, and SaaS products are operated and billed through{" "}
+          {COMPANY.legalName} ({COMPANY.jurisdiction}, USA). That covers the services
+          described on {companySite}, the training and courses sold through the {COMMUNITY.name}{" "}
+          community on Skool, and {VENTURES.visifluent.name} ({VENTURES.visifluent.domain}), the
+          platform the company owns.
+        </p>
+        <p>
+          The company's own site is{" "}
+          <a href={VENTURES.company.href} target="_blank" rel="noopener noreferrer">{companySite}</a>.
+        </p>
 
-      <h2>Contact</h2>
-      <p>
-        Email: <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a><br />
-        Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a><br />
-        Based in {SITE.based}
-      </p>
+        <h2>Contact</h2>
+        <p>
+          Email: <a href="mailto:kastriot@kastriottanaj.com">kastriot@kastriottanaj.com</a><br />
+          Phone: <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a><br />
+          Based in {SITE.based}
+        </p>
 
-      <h2>Registered office</h2>
-      <p>
-        {COMPANY.registeredAgent}, {COMPANY.registeredOffice}
-      </p>
-      <p>
-        Formal legal notices may be served on our registered agent at that address. Post sent
-        there reaches the agent rather than us directly, so email is much the faster route for
-        anything else.
-      </p>
+        <h2>Registered office</h2>
+        <p>
+          {COMPANY.registeredAgent}, {COMPANY.registeredOffice}
+        </p>
+        <p>
+          Formal legal notices may be served on our registered agent at that address. Post sent
+          there reaches the agent rather than us directly, so email is much the faster route for
+          anything else.
+        </p>
 
-      <h2>Legal pages</h2>
-      <p>
-        The terms for using this site are in the <a href="/terms/">Terms &amp; Conditions</a>, and
-        how it handles personal data is in the <a href="/privacy/">Privacy Policy</a>.
-      </p>
+        <h2>Legal pages</h2>
+        <p>
+          The terms for using this site are in the <a href="/terms/">Terms &amp; Conditions</a>, and
+          how it handles personal data is in the <a href="/privacy/">Privacy Policy</a>.
+        </p>
+      </div>
     </div>
   </div>
 </Base>
